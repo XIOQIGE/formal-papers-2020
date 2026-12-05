@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2009.09304"
+  description: "Lean 4 formalization of \"Suboptimality of Constrained Least Squares and Improvements via Non-Linear Predictors\" (arXiv:2009.09304v2; Bernoulli 29(1), 473–495, 2023)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Suboptimality of Constrained Least Squares and Improvements via Non-Linear Predictors"
+    authors:
+      - "Tomas Vaškevičius"
+      - "Nikita Zhivotovskiy"
+    id: "https://arxiv.org/abs/2009.09304v2"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2009.09304"
+    source_category: "arxiv"
+    arxiv: "2009.09304"
+    arxiv_version: "v2"
+    submitted_date: "2020-09-19"
+    updated_date: "2021-03-07"
+    doi: "10.3150/22-bej1465"
+    venue: "Bernoulli 29(1), 473–495 (2023)"
+    note: "Formalized against arXiv:2009.09304v2 (submitted 2020-09-19, updated 2021-03-07); later published in Bernoulli 29(1), 473–495 (2023)."
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "cs.LG"
+    - "stat.ML"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

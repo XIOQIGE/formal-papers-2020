@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.06947"
+  description: "Lean 4 formalization of \"Topological aspects of periodically driven non-Hermitian Su-Schrieffer-Heeger model\" (arXiv:2011.06947)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Topological aspects of periodically driven non-Hermitian Su-Schrieffer-Heeger model"
+    authors:
+      - "Vivek M. Vyas"
+      - "Dibyendu Roy"
+    id: "https://arxiv.org/abs/2011.06947"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.06947"
+    source_category: "arxiv"
+    arxiv: "2011.06947"
+    arxiv_version: "v3"
+    submitted_date: "2025-12-11"
+    updated_date: "2025-12-12"
+    doi: "10.1103/PhysRevB.103.075441"
+    venue: "Phys. Rev. B 103, 075441 (2021)"
+    note: "source_tarball_sha256=d2dc813f43aeab74d7bf270a4b47527deb7ac28855e69c0143553c68105cdba3"
+
+classification:
+  arxiv:
+    - "cond-mat.mes-hall"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

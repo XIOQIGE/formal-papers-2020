@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2010.14428"
+  description: "Lean 4 formalization of \"Optimal model-based trajectory planning with static polygonal constraints\" (arXiv:2010.14428)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal model-based trajectory planning with static polygonal constraints"
+    authors:
+      - "Andreas B. Martinsen"
+      - "Anastasios M. Lekkas"
+      - "Sébastien Gros"
+    id: "https://arxiv.org/abs/2010.14428"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2010.14428"
+    source_category: "arxiv"
+    arxiv: "2010.14428"
+    arxiv_version: "v1"
+    submitted_date: "2020-10-27"
+    doi: "10.1109/TCST.2021.3094617"
+    venue: "IEEE Transactions on Control Systems Technology, 2021"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

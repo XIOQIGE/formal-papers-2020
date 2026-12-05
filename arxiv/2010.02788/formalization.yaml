@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2010.02788"
+  description: "Lean 4 formalization of \"Counting the parts divisible by k in all the partitions of n whose parts have multiplicity less than k\" (arXiv:2010.02788)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Counting the parts divisible by k in all the partitions of n whose parts have multiplicity less than k"
+    authors:
+      - "Daniel Herden"
+      - "Mark R. Sepanski"
+      - "Jonathan Stanfill"
+      - "Cordell C. Hammon"
+      - "Joel Henningsen"
+      - "Henry Ickes"
+      - "Jorge Marchena Menendez"
+      - "Taylor Poe"
+      - "Indalecio Ruiz"
+      - "Edward L. Smith"
+    id: "https://arxiv.org/abs/2010.02788"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2010.02788"
+    source_category: "arxiv"
+    arxiv: "2010.02788"
+    arxiv_version: "v1"
+    submitted_date: "2020-10-06"
+    updated_date: "2020-10-08"
+    venue: "INTEGERS 22 (2022), Article A49"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

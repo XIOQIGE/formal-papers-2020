@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.14081"
+  description: "Lean 4 formalization of \"Objective Bayesian Analysis for the Differential Entropy of the Gamma Distribution\" (arXiv:2012.14081)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Objective Bayesian Analysis for the Differential Entropy of the Gamma Distribution"
+    authors:
+      - "Eduardo Ramos"
+      - "Osafu A. Egbon"
+      - "Pedro L. Ramos"
+      - "Francisco A. Rodrigues"
+      - "Francisco Louzada"
+    id: "https://arxiv.org/abs/2012.14081"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.14081"
+    source_category: "arxiv"
+    arxiv: "2012.14081"
+    arxiv_version: "v2"
+    submitted_date: "2020-12-27"
+    updated_date: "2023-11-13"
+    note: "source_tarball_sha256=3be4b03c5d66f2a05fd8047021e91211c339f94dc25fb3bebed0fed297ebfe1a"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.AP"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

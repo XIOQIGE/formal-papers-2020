@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2009.00321"
+  description: "Lean 4 formalization of \"Quantum epistemology and constructivism\" (arXiv:2009.00321v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum epistemology and constructivism"
+    authors:
+      - "Patrick Fraser"
+      - "Nuriya Nurgalieva"
+      - "Lídia del Rio"
+    id: "https://arxiv.org/abs/2009.00321"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2009.00321"
+    source_category: "arxiv"
+    arxiv: "2009.00321"
+    arxiv_version: "v2"
+    submitted_date: "2020-09-01"
+    updated_date: "2023-07-29"
+    doi: "10.1007/s10992-023-09717-4"
+    note: "source_tarball_sha256=93ced6b2d5b31165836695971f030a2bdf727ba09252349ad1c716c35fc28dfe"
+
+classification:
+  arxiv:
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

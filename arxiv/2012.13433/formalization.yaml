@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2012_13433"
+  description: "Lean 4 formalization of \"Number of $A+B\\ne C$ solutions in abelian groups and application to counting independent sets in hypergraphs\" (arXiv:2012.13433)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Number of $A+B\\ne C$ solutions in abelian groups and application to counting independent sets in hypergraphs"
+    authors:
+      - "Aliaksei Semchankau"
+      - "Dmitry Shabanov"
+      - "Ilya Shkredov"
+    id: "https://arxiv.org/abs/2012.13433"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.13433"
+    source_category: "arxiv"
+    arxiv: "2012.13433"
+    arxiv_version: "v1"
+    submitted_date: "2020-12-24"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

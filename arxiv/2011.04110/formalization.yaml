@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.04110"
+  description: "Lean 4 formalization of \"Constituents of graded Lie algebras of maximal class and chain lengths of thin Lie algebras\" (arXiv:2011.04110)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Constituents of graded Lie algebras of maximal class and chain lengths of thin Lie algebras"
+    authors:
+      - "Sandro Mattarei"
+    id: "https://arxiv.org/abs/2011.04110"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.04110"
+    source_category: "arxiv"
+    arxiv: "2011.04110"
+    arxiv_version: "v1"
+    submitted_date: "2020-11-08"
+    updated_date: "2021-03-08"
+    venue: "Commun. Algebra 50 (2022), 726-739"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

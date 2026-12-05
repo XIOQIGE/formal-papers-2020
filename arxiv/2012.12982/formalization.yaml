@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.12982"
+  description: "Lean 4 formalization of \"Awareness Logic: A Kripke-based Rendition of the Heifetz-Meier-Schipper Model\" (arXiv:2012.12982)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Awareness Logic: A Kripke-based Rendition of the Heifetz-Meier-Schipper Model"
+    authors:
+      - "Gaia Belardinelli"
+      - "Rasmus K. Rendsvig"
+    id: "https://arxiv.org/abs/2012.12982"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.12982"
+    source_category: "arxiv"
+    arxiv: "2012.12982"
+    arxiv_version: "v1"
+    submitted_date: "2020-12-23"
+    updated_date: "2020-12-23"
+    doi: "10.1007/978-3-030-65840-3_3"
+    venue: "Martins M.A., Sedl\\'ar I. (eds) Dynamic Logic. New Trends and Applications. DaLi 2020. Lecture Notes in Computer Science, vol 12569, pp 33-50. Springer, Cham"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.LO"
+    - "cs.MA"
+    - "econ.TH"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

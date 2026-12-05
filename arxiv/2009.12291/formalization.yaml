@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2009.12291"
+  description: "Lean 4 formalization of \"On the Approximability of Robust Network Design\" (arxiv:2009.12291)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Approximability of Robust Network Design"
+    authors:
+      - "Yacine Al-Najjar"
+      - "Walid Ben-Ameur"
+      - "Jérémie Leguay"
+    id: "arxiv:2009.12291"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2009.12291v2"
+    source_category: "arxiv"
+    arxiv: "2009.12291"
+    arxiv_version: "v2"
+    submitted_date: "2020-09-25"
+    updated_date: "2021-03-01"
+    doi: "10.1016/j.tcs.2021.01.026"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

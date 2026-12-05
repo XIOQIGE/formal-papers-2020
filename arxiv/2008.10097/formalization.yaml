@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2008.10097"
+  description: "Lean 4 formalization of \"Testing correlation of unlabeled random graphs\" (arXiv:2008.10097v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Testing correlation of unlabeled random graphs"
+    authors:
+      - "Yihong Wu"
+      - "Jiaming Xu"
+      - "Sophie H. Yu"
+    id: "arxiv:2008.10097"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2008.10097"
+    source_category: "arxiv"
+    arxiv: "2008.10097"
+    arxiv_version: "v4"
+    submitted_date: "2023-08-01"
+    updated_date: "2023-08-01"
+    doi: "10.1214/22-aap1786"
+    venue: "The Annals of Applied Probability"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "stat.TH"
+    - "math.PR"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, lemmas, propositions, and main theorems (Gaussian Wigner and Erdős–Rényi detection thresholds, edge-count weak detection test, unconditional and conditional second-moment bounds, and orbit pseudoforest enumeration), with a concrete counterexample and sharp repair for Lemma lmm:cond_high_prob_sparse_ER."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In main.tex line 4682 (Lemma lmm:cond_high_prob_sparse_ER), the claimed P(ℰ) = 1 - o(1/n^3) error bound is refuted by exists_sparse_er_params_not_littleO_inv_cube (p_n = 50/n, s_n = 1/10 yields P(ℰᶜ) = Ω(1/n)); the sharp Frieze-Karoński Lemma 2.10 bound 1 - 2 / ((1 - n p s^2)^3 n) = 1 - o(1) is proved instead and suffices for all downstream sparse ER results."
+
+review:
+  status: "agent-reviewed"

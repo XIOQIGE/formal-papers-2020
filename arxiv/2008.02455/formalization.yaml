@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2008.02455"
+  description: "Lean 4 formalization of \"Exact Convergence Analysis of the Independent Metropolis-Hastings Algorithms\" (arXiv:2008.02455)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exact Convergence Analysis of the Independent Metropolis-Hastings Algorithms"
+    authors:
+      - "Guanyang Wang"
+    id: "https://arxiv.org/abs/2008.02455"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2008.02455"
+    source_category: "arxiv"
+    arxiv: "2008.02455"
+    arxiv_version: "v6"
+    submitted_date: "2020-08-06"
+    updated_date: "2021-08-19"
+    note: "source_tarball_sha256=9079072494986e9c0298202f6fb493e011aa108e1b6a535280b2487be1e1fde9"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.SP"
+    - "math.ST"
+    - "stat.CO"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

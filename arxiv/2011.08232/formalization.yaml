@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.08232"
+  description: "Lean 4 formalization of \"Conversion Between Cubic Bezier Curves and Catmull-Rom Splines\" (arXiv:2011.08232)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conversion Between Cubic Bezier Curves and Catmull-Rom Splines"
+    authors:
+      - "Soroosh Tayebi Arasteh"
+      - "Adam Kalisz"
+    id: "https://arxiv.org/abs/2011.08232"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.08232"
+    source_category: "arxiv"
+    arxiv: "2011.08232"
+    arxiv_version: "v3"
+    submitted_date: "2020-11-16"
+    updated_date: "2021-07-31"
+    doi: "10.1007/s42979-021-00770-x"
+    venue: "SN COMPUT. SCI. 2, 398 (2021)"
+
+classification:
+  arxiv:
+    - "cs.GR"
+    - "cs.CG"
+    - "math.AG"
+
+related_formalizations:
+  - id: "PaperLib"
+    name: "PaperLib"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

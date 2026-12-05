@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2006.16237"
+  description: "Lean 4 formalization of \"Webster Sequences, Apportionment Problems, and Just-In-Time Sequencing\" (arXiv:2006.16237)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Webster Sequences, Apportionment Problems, and Just-In-Time Sequencing"
+    authors:
+      - "Xiaomin Li"
+    id: "https://arxiv.org/abs/2006.16237"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2006.16237"
+    source_category: "arxiv"
+    arxiv: "2006.16237"
+    arxiv_version: "v4"
+    submitted_date: "2020-06-29"
+    updated_date: "2021-10-10"
+    doi: "10.1016/j.dam.2021.09.020"
+    venue: "Discrete Applied Mathematics 306C (2022) pp. 52-69"
+    note: "source_tarball_sha256=ca72ea50a00c1be558302adf8c5a9a54236af34d62251811c80bc8f860177223"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "All 26 active statements of arXiv:2006.16237v4 are formalized faithfully; see README.md#formalization-notes for Lemma 5.3 carryDelta equivalence, Lemma 6.5 subtraction conventions, Theorem 8.1 proof completion, and supplementary modules."
+
+review:
+  status: "agent-reviewed"

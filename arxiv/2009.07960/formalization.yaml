@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2009.07960"
+  description: "Lean 4 formalization of \"Bump attractors and waves in networks of leaky integrate-and-fire neurons\" (arXiv:2009.07960)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bump attractors and waves in networks of leaky integrate-and-fire neurons"
+    authors:
+      - "D. Avitabile"
+      - "J. L. Davis"
+      - "K. C. A. Wedgwood"
+    id: "https://arxiv.org/abs/2009.07960"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2009.07960"
+    source_category: "arxiv"
+    arxiv: "2009.07960"
+    arxiv_version: "v2"
+    submitted_date: "2020-09-16"
+    updated_date: "2021-12-14"
+    note: "source_tarball_sha256=201d43d83a5701864d5376dd6844c9eb53cac7d8052fb58e691c3582ad7fb46d"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

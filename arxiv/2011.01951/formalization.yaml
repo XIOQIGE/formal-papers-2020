@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2011_01951"
+  description: "Lean 4 formalization of \"Quantum reference frame transformations as symmetries and the paradox of the third particle\" (Quantum 5, 530 (2021); arXiv:2011.01951)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantum reference frame transformations as symmetries and the paradox of the third particle"
+    authors:
+      - "Marius Krumm"
+      - "Philipp A. Hoehn"
+      - "Markus P. Mueller"
+    id: "arxiv:2011.01951"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2021
+    url: "https://arxiv.org/abs/2011.01951"
+    source_category: "arxiv"
+    arxiv: "2011.01951"
+    submitted_date: "2020-11-03"
+    updated_date: "2021-08-21"
+    doi: "10.22331/q-2021-08-27-530"
+    venue: "Quantum 5, 530 (2021)"
+    note: "Formalizes the Quantum 5, 530 (2021) revision (accepted 2021-06-18; arXiv:2011.01951 updated 2021-08-21)."
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

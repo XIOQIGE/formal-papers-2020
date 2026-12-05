@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2007.07991"
+  description: "Lean 4 formalization of \"A Generalization of the Hausdorff Dimension Theorem for Fractals\" (arXiv:2007.07991)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Generalization of the Hausdorff Dimension Theorem for Fractals"
+    authors:
+      - "Mohsen Soltanifar"
+    id: "https://arxiv.org/abs/2007.07991"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2007.07991"
+    source_category: "arxiv"
+    arxiv: "2007.07991"
+    arxiv_version: "v1"
+    submitted_date: "2020-07-15"
+    updated_date: "2021-06-05"
+    doi: "10.3390/math9131546"
+    venue: "Mathematics. 2021; 9(13):1546"
+    note: "arXiv:2007.07991v1 was submitted 2020-07-15, updated 2021-06-05 (matching manuscript date Jun 5, 2021), and published in Mathematics 2021, 9(13):1546."
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

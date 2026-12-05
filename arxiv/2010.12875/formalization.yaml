@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2010.12875"
+  description: "Lean 4 formalization of \"Stochastic Analysis of Cooperative Satellite-UAV Communications\" (arXiv:2010.12875)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stochastic Analysis of Cooperative Satellite-UAV Communications"
+    authors:
+      - "Yu Tian"
+      - "Gaofeng Pan"
+      - "Mustafa A. Kishk"
+      - "Mohamed-Slim Alouini"
+    id: "https://arxiv.org/abs/2010.12875"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2010.12875"
+    source_category: "arxiv"
+    arxiv: "2010.12875"
+    arxiv_version: "v2"
+    submitted_date: "2020-10-24"
+    updated_date: "2021-03-18"
+    venue: "arXiv cs.IT (2020)"
+    note: "source_tarball_sha256=1e3ffbfd745ff1c6a7d4d6e62a0909337dc261179c3cc6f8da99cc06d5c3b05d"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

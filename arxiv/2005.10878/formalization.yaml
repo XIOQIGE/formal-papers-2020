@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2005.10878"
+  description: "Lean 4 formalization of \"Multi-weight Nuclear Norm Minimization for Low-rank Matrix Recovery in Presence of Subspace Prior Information\" (arXiv:2005.10878)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multi-weight Nuclear Norm Minimization for Low-rank Matrix Recovery in Presence of Subspace Prior Information"
+    authors:
+      - "Hamideh Sadat Fazael Ardakani"
+      - "Sajad Daei"
+      - "Farzan Haddadi"
+    id: "https://arxiv.org/abs/2005.10878"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2005.10878"
+    source_category: "arxiv"
+    arxiv: "2005.10878"
+    arxiv_version: "v2"
+    submitted_date: "2020-05-21"
+    updated_date: "2022-04-26"
+    doi: "10.1109/TSP.2022.3169896"
+    venue: "IEEE Transactions on Signal Processing, April 2022"
+    note: "source_tarball_sha256=3ec89c5badbf91b481f4b01a3314b7a15b3518035dfa9c2c614776eee46645db"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

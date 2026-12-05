@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.11225"
+  description: "Lean 4 formalization of \"Proof of the Kakeya set conjecture over rings of integers modulo square-free $N$\" (arXiv:2011.11225)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Proof of the Kakeya set conjecture over rings of integers modulo square-free $N$"
+    authors:
+      - "Manik Dhar"
+      - "Zeev Dvir"
+    id: "https://arxiv.org/abs/2011.11225"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.11225"
+    source_category: "arxiv"
+    arxiv: "2011.11225"
+    doi: "10.5070/c61055361"
+    note: "Staged source NOTICE records arXiv:2011.11225 without an explicit vN version suffix (published in Combinatorial Theory, 2021, DOI 10.5070/c61055361)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

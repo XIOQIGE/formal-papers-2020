@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.03052"
+  description: "Lean 4 formalization of \"Sequence elimination function and the formulas of prime numbers\" (arXiv:2012.03052)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sequence elimination function and the formulas of prime numbers"
+    authors:
+      - "Ahmed Diab"
+    id: "https://arxiv.org/abs/2012.03052"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.03052"
+    source_category: "arxiv"
+    arxiv: "2012.03052"
+    arxiv_version: "v3"
+    submitted_date: "2020-12-05"
+    updated_date: "2021-02-12"
+    doi: "10.17654/ME021010007"
+    note: "source_tarball_sha256=fe252193e0bb7917e98a33ef927fb7f02c4f67324b7d0cb713148b127b541684"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

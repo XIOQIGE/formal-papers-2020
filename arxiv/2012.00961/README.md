@@ -1,0 +1,45 @@
+# Near-Optimal Design for Fault-Tolerant Systems with Homogeneous Components under Incomplete Information (`arXiv:2012.00961v1`)
+
+## Formalization Notes
+
+The following typographical, indexing, and formalization notes apply to `final.tex` (`arXiv:2012.00961v1`):
+
+1. **Theorem 1 (`final.tex`, line 160) — 1-based index shift in $\phi(m_t, y + 1)$**:
+   - *Source text*: For $m_t \notin \{0, n\}$ and $u_t \in \{1, 2\}$, the third bullet writes $\mathbb{P}(m_{t+1} = y \mid m_t, u_t) = \phi(m_t, y + 1)$ for $y \in \{0, 1, \dots, n\}$, where $\phi(m, \cdot) \in \mathcal{P}(\{0, 1, \dots, n\})$ is defined in the unnumbered equation at `final.tex`, line 144.
+   - *Mathematical issue*: Because $\phi(m_t, \cdot)$ is indexed over $\{0, 1, \dots, n\}$, evaluating at $y + 1$ shifts the distribution by one index (a MATLAB 1-based indexing convention) and steps outside the domain $\{0, 1, \dots, n\}$ at $y = n$.
+   - *Counterexample & repair*: For $n = 2$, $m_t = 1$, $p = 1/2$, $u_t = 1$, and $y = 2$, the true transition probability is $\mathbb{P}(m_{t+1} = 2 \mid m_t = 1, u_t = 1) = \phi(1, 2) = 1/2$, whereas $y + 1 = 3 \notin \{0, 1, 2\}$. Formalized in `Papers.arxiv_2012_00961.errata_thm1_shift_counterexample` (`Examples.lean`) and repaired to `phiPMF n p hp m y` in `Papers.arxiv_2012_00961.componentStepPMF_map_faultyCount_interior` (`Model.lean`).
+
+2. **Lemma 2 (`final.tex`, lines 200–201) — omitted `+` sign across line break**:
+   - *Source text*: In Eq. `(7)`, the `multline` display of $\mathbb{P}(o_{t+1} \mid s_{1:t}, z_{1:t}, o_{1:t}, u_{1:t})$ omits the `+` sign between the first indicator term $\mathbb{1}(u_t = 1, o_{t+1} = \mathtt{blank})$ and the second term $\mathbb{1}(u_t = 2) T_{\mathsf{m}}^{1+z_t}(o_{t+1}, s_t)$ across the line break (and writes $z_{1;t}$ for $z_{1:t}$ in the conditioning).
+   - *Repair*: Formalized as the intended sum of the three mutually exclusive action cases in `Papers.arxiv_2012_00961.obsKernelPMF_apply` and `Papers.arxiv_2012_00961.nextObsPMF_eq_histPMF_bind_obsKernelPMF` (`InfoState.lean`).
+
+3. **Theorem 3 (`final.tex`, lines 245–260) — reversed inequality sign in prose, cost non-negativity, and $z > k$ clamping**:
+   - *Reversed inequality in proof sketch (`final.tex`, line 260)*: In the second step of the proof sketch, the text writes *"If $\varepsilon \leq \frac{2 \beta^k c_{\max}}{1 - \beta}$, then the solution of the approximate model is an $\varepsilon$-optimal solution for the original model."* The inequality direction is reversed; $\varepsilon$-optimality $|J^* - J(g^*_\varepsilon)| \le \varepsilon$ follows from the upper bound $\frac{2 \beta^k c_{\max}}{1 - \beta} \le \varepsilon$, which is equivalent to the theorem statement's condition $k \ge \log\bigl(\frac{(1 - \beta)\varepsilon}{2 c_{\max}}\bigr) / \log \beta$ (line 247, for $0 < \beta < 1$ and $c_{\max}, \varepsilon > 0$). Formalized with the exact inequality direction in `Papers.arxiv_2012_00961.threshold_bound_of_log_le` and `Papers.arxiv_2012_00961.proposedStrategy_eps_optimal` (`ApproxBellman.lean`).
+   - *Per-step cost non-negativity ($0 \le c(m, u)$) and $c_{\max} > 0$*: The formalization of Theorem 3 (`Papers.arxiv_2012_00961.proposedStrategy_eps_optimal`) explicitly assumes $0 \le c(m, u)$ for all $m, u$ (matching the non-negative cost structure in Section IV) and $c_{\max} > 0$ (for the logarithm in the horizon threshold). Under general signed costs $|c(m, u)| \le c_{\max}$, `Papers.arxiv_2012_00961.proposedStrategy_suboptimality_bound_signed` establishes the corresponding bound with factor $4 \beta^k c_{\max} / (1 - \beta)$.
+   - *Clamping extension for $z > k$*: Eq. `(11)` defines $g^*_\varepsilon(s, z)$ on the truncated domain $\mathcal{M} \times \{0, 1, \dots, k\}$. To evaluate $g^*_\varepsilon$ as a stationary policy on the full countable information-state space $\mathcal{M} \times \mathbb{N}_0$, `Papers.arxiv_2012_00961.proposedStrategy` extends it to $z > k$ by clamping $(s, z) \mapsto (s, \min(z, k))$ via `Papers.arxiv_2012_00961.clampTruncInfoState` (`ApproxBellman.lean`).
+
+## Source & Attribution
+
+- **Title**: *Near-Optimal Design for Fault-Tolerant Systems with Homogeneous Components under Incomplete Information*
+- **Author(s)**: Jalal Arabneydi, Amir G. Aghdam
+- **Copyright**: Copyright © 2020 Jalal Arabneydi, Amir G. Aghdam (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2012.00961 (`arXiv:2012.00961v1`, submitted 2020-12-01; arXiv `math.OC`); proceedings note in `final.tex` (line 90): *Proceedings of IEEE International Midwest Symposium on Circuits and Systems (MWSCAS), 2018*.
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Module Map
+
+All declarations live in `namespace Papers.arxiv_2012_00961` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+- [`Papers/arxiv_2012_00961/Model.lean`](Papers/arxiv_2012_00961/Model.lean): Microscopic $n$-component Bernoulli failure and repair model (`FaultAction`, `faultyCount`, `singleComponentStepPMF`, `componentStepPMF`), discrete convolution $\phi$ (`phiPMF`), **Theorem 1** (`componentStepPMF_map_faultyCount` and its four case specializations proving exact lumpability onto the aggregate faulty count $m_t \in \{0, \dots, n\}$), and the passive transition matrix $T_m$ (`TmPMF`, `TmMat`, `tmStepPMF`, `tmMat_pow_apply`).
+- [`Papers/arxiv_2012_00961/InfoState.lean`](Papers/arxiv_2012_00961/InfoState.lean): Aggregate transition and observation kernels (`aggKernelPMF`, `obsGenPMF`), recursive information state $(s_t, z_t)$ and update function $\hat f$ (**Lemma 1**, `infoStateOfHistory_snoc`, plus non-recursive characterization `infoStateOfHistory_eq_lastObs_trailingNone`), causal strategies and trajectory distributions (`CausalPolicy`, `trajPMF`, `histPMF`), policy-independent sufficient-statistic filtering (`trajPMF_eq_histPMF_bind`), conditional observation law (**Lemma 2**, Eq. `(7)`, `obsKernelPMF_apply`, `nextObsPMF_eq_histPMF_bind_obsKernelPMF`), and reduced expected per-step cost $\hat c$ (**Lemma 3**, Eq. `(8)`, `hatC`, `expectedStepCost_eq_sum_histPMF_hatC`).
+- [`Papers/arxiv_2012_00961/ExactBellman.lean`](Papers/arxiv_2012_00961/ExactBellman.lean): Infinite-horizon discounted cost criterion $J(g)$ (Eq. `(4)`, `stepExpectedCost`, `totalDiscountedCost`), exact Bellman contraction operator on the Banach space of bounded functions over $\mathcal{M} \times \mathbb{N}_0$ (`exactBellmanOp`, `contractingWith_exactBellmanOp`), stationary policy Bellman evaluation (`infoPolicyValue`, `totalDiscountedCost_ofInfoPolicy_bellman_eq`), and **Theorem 2** (Eq. `(9)`, `exactOptValue`, `exactOptStrategy`, `exactOptValue_bellman_eq`, `exactOptStrategy_isOptimal`).
+- [`Papers/arxiv_2012_00961/ApproxBellman.lean`](Papers/arxiv_2012_00961/ApproxBellman.lean): Finite-state truncated Bellman equation $\hat V_k$ on $\mathcal{M} \times \{0, 1, \dots, k\}$ (Eq. `(10)`, `approxKernel`, `approxOptValue`, `approxBellmanActionVal`, `approxOptValue_bellman_eq`), proposed near-optimal strategy $g^*_\varepsilon$ (Eq. `(11)`, `clampTruncInfoState`, `proposedStrategyTrunc`, `proposedStrategy`), logarithmic truncation-horizon threshold bound (`threshold_bound_of_log_le`), suboptimality bounds (`proposedStrategy_suboptimality_bound`, `proposedStrategy_suboptimality_bound_signed`), and **Theorem 3** (`proposedStrategy_eps_optimal`).
+- [`Papers/arxiv_2012_00961/Examples.lean`](Papers/arxiv_2012_00961/Examples.lean): Structured per-step cost decomposition (`structuredCost`), joint non-vacuity and suboptimality verification for Section IV Examples 1 and 2 (`example1Cost`, `example1_suboptimality_bound`, `example1_eps_optimal`, `example2Cost`, `example2_suboptimality_bound`, `example2_eps_optimal`, `example2_repair_cheaper_than_example1`), and an explicit counterexample (`errata_thm1_shift_counterexample`) documenting the 1-based indexing shift in `final.tex`.
+- [`Papers/arxiv_2012_00961.lean`](Papers/arxiv_2012_00961/): Root umbrella module re-exporting all submodules above.
+
+## Scope
+
+- Every mathematical definition, lemma (Lemmas 1–3), and theorem (Theorems 1–3) in `final.tex` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+- The two numerical simulation plots in Section IV (`flat.eps` and `variable.eps`, omitted from the arXiv source archive) are empirical illustrations of the optimal decision regions; their parameter settings and structural cost comparisons are formalized in `Examples.lean`.

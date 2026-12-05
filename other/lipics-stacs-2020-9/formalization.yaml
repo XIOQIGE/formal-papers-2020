@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.lipics_stacs_2020_9"
+  description: "Lean 4 formalization of \"NP-Completeness, Proof Systems, and Disjoint NP-Pairs\" (doi:10.4230/LIPIcs.STACS.2020.9)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "NP-Completeness, Proof Systems, and Disjoint NP-Pairs"
+    authors:
+      - "Titus Dose"
+      - "Christian Glaßer"
+    id: "doi:10.4230/LIPIcs.STACS.2020.9"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.STACS.2020.9"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.STACS.2020.9"
+    venue: "LIPIcs STACS 2020"
+    language: "en"
+    note: "Published open-access under CC-BY-3.0 (LIPIcs STACS 2020)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

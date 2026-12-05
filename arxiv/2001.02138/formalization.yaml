@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2001.02138"
+  description: "Lean 4 formalization of \"A note on the action of the primitive Milnor operations on the Dickson invariants\" (arXiv:2001.02138)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on the action of the primitive Milnor operations on the Dickson invariants"
+    authors:
+      - "Nguyen Sum"
+    id: "https://arxiv.org/abs/2001.02138"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2001.02138"
+    source_category: "arxiv"
+    arxiv: "2001.02138"
+    arxiv_version: "v5"
+    submitted_date: "2020-01-07"
+    updated_date: "2024-01-23"
+    note: "source_tarball_sha256=fff5d3a5ce4d26e022859a6856107382e1b086d97edc0f2aabe079db4903ead1"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

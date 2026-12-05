@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.04488"
+  description: "Lean 4 formalization of \"A Concentration Inequality for the Facility Location Problem\" (arXiv:2012.04488)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Concentration Inequality for the Facility Location Problem"
+    authors:
+      - "Sandeep Silwal"
+    id: "https://arxiv.org/abs/2012.04488"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.04488"
+    source_category: "arxiv"
+    arxiv: "2012.04488"
+    arxiv_version: "v2"
+    submitted_date: "2020-12-08"
+    updated_date: "2022-07-23"
+    note: "source_tarball_sha256=4d5a519a7570ca77e26f11ac588f3d96cd82ba1640692d2cc62873093387961d"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): literal prefactor-1 inequalities in Section 1, Theorem 1.1, Theorem 3.2, and Theorem 3.3 omit the front constant 2 (or large-deviation threshold); sharp factor-2 bounds, large-deviation prefactor-1 bounds, and small-t prefactor-1 counterexamples are formalized."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2007.10199"
+  description: "Lean 4 formalization of \"P-canonical forms and Drazin inverses\" (arXiv:2007.10199v5)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "P-canonical forms and Drazin inverses"
+    authors:
+      - "Mohammed Moucouf"
+    id: "https://arxiv.org/abs/2007.10199"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2007.10199"
+    source_category: "arxiv"
+    arxiv: "2007.10199"
+    arxiv_version: "v5"
+    updated_date: "2021-09-27"
+    venue: "arXiv math.RA (2020)"
+    note: "source_tarball_sha256=53c86691afd8cc6f56b4290c25123585cafbe0f9a6ef60bb1649e76a39e8fc7a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

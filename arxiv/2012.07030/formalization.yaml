@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.07030"
+  description: "Lean 4 formalization of \"Statistical CSI-based Design for Reconfigurable Intelligent Surface-aided Massive MIMO Systems with Direct Links\" (arXiv:2012.07030)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Statistical CSI-based Design for Reconfigurable Intelligent Surface-aided Massive MIMO Systems with Direct Links"
+    authors:
+      - "Kangda Zhi"
+      - "Cunhua Pan"
+      - "Hong Ren"
+      - "Kezhi Wang"
+    id: "https://arxiv.org/abs/2012.07030"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.07030"
+    source_category: "arxiv"
+    arxiv: "2012.07030"
+    arxiv_version: "v1"
+    submitted_date: "2020-12-13"
+    updated_date: "2021-02-15"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Faithful to arXiv:2012.07030v1 with explicit boundary, non-degeneracy, and geometric non-aliasing hypotheses documented in README.md (## Formalization Notes): Corollary 4 assumes asymptotic user-RIS angular decorrelation (proved for square N = S^2 USPAs under non-aliasing AoA separation) and nonzero multi-user interference; Corollaries 3 and 5 add M > 1, N > 0, and delta > 0 denominator guards; Corollary 1 adds M > 0 and gamma_k != 0; Theorem 1 uses dimensionally consistent Fin M -> C receiver noise (correcting Eq. (4) prose typo I_N -> I_M) and separates exactErgodicRate from momentRatioErgodicRate (Appendix A Eq. (16))."
+
+review:
+  status: "agent-reviewed"

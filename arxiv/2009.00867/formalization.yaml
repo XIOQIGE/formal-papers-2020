@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2009_00867"
+  description: "Lean 4 formalization of \"Tree Automata for Extracting Consensus from Partial Replicas of a Structured Document\" (arxiv:2009.00867)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tree Automata for Extracting Consensus from Partial Replicas of a Structured Document"
+    authors:
+      - "Maurice Tchoupé Tchendji"
+      - "Milliam Maxime Zekeng Ndadji"
+    id: "arxiv:2009.00867"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2009.00867"
+    source_category: "arxiv"
+    arxiv: "2009.00867"
+    arxiv_version: "v1"
+    doi: "10.4236/jsea.2017.105025"
+    language: "en"
+    note: "Originally published in Journal of Software Engineering and Applications (JSEA), 2017 (Copyright (c) 2017 by authors and Scientific Research Publishing Inc.); posted to arXiv as 2009.00867v1 in 2020 under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

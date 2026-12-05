@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.04420"
+  description: "Lean 4 formalization of \"Maximum Coverage with Cluster Constraints: An LP-Based Approximation Technique\" (arXiv:2012.04420)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Maximum Coverage with Cluster Constraints: An LP-Based Approximation Technique"
+    authors:
+      - "Guido Schäfer"
+      - "Bernard G. Zweers"
+    id: "https://arxiv.org/abs/2012.04420"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.04420"
+    source_category: "arxiv"
+    arxiv: "2012.04420"
+    arxiv_version: "v1"
+    submitted_date: "2020-12-08"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 5.2 Lemma 7 (Eq. (5) middle inequality) and Lemma 8 fail under interleaved capacities (`not_roundingLemma_middle_ineq`, `not_iterative_rounding_outer_only`); formalized in full for disentangled and hereditary-Eq.-(5) instances. See README.md (`## Formalization Notes` and `## Refuted Key Results`)."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2003.13742"
+  description: "Lean 4 formalization of \"DC-DistADMM: ADMM Algorithm for Constrained Distributed Optimization over Directed Graphs\" (arXiv:2003.13742)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "DC-DistADMM: ADMM Algorithm for Constrained Distributed Optimization over Directed Graphs"
+    authors:
+      - "Vivek Khatana"
+      - "Murti V. Salapaka"
+    id: "https://arxiv.org/abs/2003.13742"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2003.13742"
+    source_category: "arxiv"
+    arxiv: "2003.13742"
+    arxiv_version: "v7"
+    submitted_date: "2020-03-30"
+    updated_date: "2022-08-24"
+    doi: "10.1109/TAC.2022.3221856"
+    venue: "IEEE Transactions on Automatic Control, 2022"
+    note: "source_tarball_sha256=efec2d156722b88c3f1977b2fab07bb65cfba881e73b4b3d31abe95dc4c4368a"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

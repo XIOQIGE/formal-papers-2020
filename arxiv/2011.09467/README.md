@@ -1,0 +1,54 @@
+# Growth of the Wang-Casati-Prosen Counter in an Integrable Billiard
+
+Lean 4 formalization of the mathematical results in:
+
+- **Authors**: Zaijong Hwang, Christoph A. Marx, Joseph Seaward, Svetlana Jitomirskaya, and Maxim Olshanii
+- **Title**: *Growth of the Wang-Casati-Prosen counter in an integrable billiard*
+- **Source**: `arXiv:2011.09467v4` (published in *SciPost Phys.* **14**, 017 (2023), DOI `10.21468/SciPostPhys.14.2.017`)
+
+## Formalization Notes
+
+The following two minor statement discrepancies in compiled `Hwang_counter_to_arXiv_V12.tex` (`arXiv:2011.09467v4`) were identified during formalization and resolved with exact amended theorems and compiling Lean 4 counterexamples in [`Errata.lean`](Papers/arxiv_2011_09467/Errata.lean).
+
+### 1. Partial-Quotient Index Shift in Theorem 7.1(a)
+
+- **Source location**: `Hwang_counter_to_arXiv_V12.tex` (`arXiv:2011.09467v4`), Section 7, Theorem 7.1 (`Hwang_counter_to_arXiv_V12.tex:785`), compared with Eq. (39) (`Hwang_counter_to_arXiv_V12.tex:863`), Eq. (51) (`Hwang_counter_to_arXiv_V12.tex:981`), and Section 8 (`Hwang_counter_to_arXiv_V12.tex:1059-1066`).
+- **Note**: Hypothesis (a) of Theorem 7.1 states that `(a_{n_m})_{m \in \mathbb{N}}` is unbounded along a subsequence `(n_m)` of `2\mathbb{N}`. However, the shadowing horizon in Eq. (39) is defined as `j_m^{(Q)} := \lfloor a_{n_m + 1} / Q \rfloor q_{n_m}` and the resulting growth lower bound in Eq. (51) is `2 \lfloor a_{n_m + 1} / Q \rfloor` (matching Section 8, where `n_m = 4m + 2` and `j_m = a_{4m+3} q_{4m+2} = a_{n_m + 1} q_{n_m}`). Unboundedness of `(a_{n_m})` alone does not imply unboundedness of `(a_{n_m + 1})`.
+- **Lean counterexample**: In [`Errata.lean`](Papers/arxiv_2011_09467/Errata.lean), `Papers.arxiv_2011_09467.sigmaOddBounce` defines the irrational number `\sigma = [0; 1, 3, 1, 5, 1, 7, \dots] \in (0, 1)` (`a_{2k+1} = 1`, `a_{2k+2} = 2k + 3`). `sigmaOddBounce_satisfies_literal_thm_main_hypotheses` proves that along `n_m = 3(2m - 1) + 1` (`m \ge 1`), `n_m` is even, both `p_{n_m}` and `q_{n_m}` are odd, and `(a_{n_m})` is unbounded, while `cfPartQuotNat_sigmaOddBounce_succ_eq_one_of_even` and `cfPartQuotNat_sigmaOddBounce_succ_eq_one` prove `a_{n + 1} = 1` for every even `n` (in particular `a_{n_m + 1} = 1` for every `m \ge 1`), so `\lfloor a_{n_m + 1} / Q \rfloor \le 1` does not diverge.
+- **Amended formalization**: `limsup_counterSum_of_subseq_odd_conv` and `limsup_counterSum_of_tendsto_odd_conv` in [`MainTheorem.lean`](Papers/arxiv_2011_09467/MainTheorem.lean) assume unboundedness of `(a_{n_m + 1})_{m \in \mathbb{N}}`, under which the proof of Theorem 7.1 holds.
+
+### 2. Initial Observable and Counter Equality on the Convergent Gap `[σ_{n_m}, σ)` (Eqs. (48) and (50))
+
+- **Source location**: `Hwang_counter_to_arXiv_V12.tex` (`arXiv:2011.09467v4`), Section 7, proof of Theorem 7.1, Eq. (48) (`Hwang_counter_to_arXiv_V12.tex:958-964`) and Eq. (50) (`Hwang_counter_to_arXiv_V12.tex:972-976`).
+- **Note**: Eq. (48) deduces `f_0^{(\sigma_{n_m}, \sigma_{n_m})} = f_0^{(\sigma, \sigma)}` for all `x_0 \in \Omega(\sigma)` from `x_0^{(\sigma_{n_m})} = x_0^{(\sigma)} = x_0`, and Eq. (50) concludes `S_j^{(\sigma, \sigma)} = S_j^{(\sigma_{n_m}, \sigma_{n_m})}` for all `j \le j_m^{(Q)}`. Because `n_m` is even, `\sigma_{n_m} < \sigma` (Eq. (38)), and `f^{(\sigma_{n_m})}` vs. `f^{(\sigma)}` compare against different thresholds. Whenever `x_0 \in [\sigma_{n_m}, \sigma)`, one has `f_0^{(\sigma_{n_m}, \sigma_{n_m})} = -1` whereas `f_0^{(\sigma, \sigma)} = +1`, flipping the sign of every subsequent product `\prod_{j'=0}^j f_{j'}` and shifting the counter sum to `S_j^{(\sigma, \sigma)} = 1 - S_j^{(\sigma_{n_m}, \sigma_{n_m})}` for `1 \le j \le j_m^{(Q)}`. Moreover, `[\sigma_{n_m}, \sigma) \cap \Omega(\sigma)` has positive Lebesgue measure, so this gap occurs inside `\Omega(\sigma)`.
+- **Lean counterexample**: In [`Errata.lean`](Papers/arxiv_2011_09467/Errata.lean), `not_rotObs_zero_eq_of_mem_Ico_convergent` and `not_counterSum_eq_of_mem_Ico_convergent` prove that whenever `\sigma_n \le x_0 < \sigma`, `rotObs σ σ x₀ 0 ≠ rotObs (σ.convergent n) (σ.convergent n) x₀ 0` and `counterSum σ σ x₀ 1 ≠ counterSum (σ.convergent n) (σ.convergent n) x₀ 1` (`2 \ne -1`), while `exists_mem_Ico_convergent_inter` and `exists_mem_omegaSet_sigmaFixed_mem_Ico_convergent_two` show this discrepancy occurs at concrete points inside `\Omega(\sigma)` (specifically `\Omega(\sigma_{\mathrm{fixed}}) \cap [\sigma_2, \sigma_{\mathrm{fixed}})`).
+- **Amended formalization**: In [`MainTheorem.lean`](Papers/arxiv_2011_09467/MainTheorem.lean), `counterSum_eq_counterSum_convergent` establishes exact equality `S_j^{(\sigma, \sigma)} = S_j^{(\sigma_n, \sigma_n)}` when `x_0 < \sigma_n` or `\sigma \le x_0`, while `counterSum_eq_one_sub_counterSum_convergent` establishes `S_j^{(\sigma, \sigma)} = 1 - S_j^{(\sigma_n, \sigma_n)}` for `1 \le j \le j_m^{(Q)}` when `\sigma_n \le x_0 < \sigma`. Combining both cases yields the unconditional lower bound `\lvert S_{j_m^{(Q)}}^{(\sigma, \sigma)} \rvert \ge 2 \lfloor a_{n_m + 1} / Q \rfloor - 1` (`two_mul_div_sub_one_le_natAbs_counterSum_shadowHorizon`), which still diverges to `\infty` as `a_{n_m + 1} / Q \to \infty`.
+
+## Source & Attribution
+
+- **Title**: *Growth of the Wang-Casati-Prosen counter in an integrable billiard*
+- **Author(s)**: Zaijong Hwang, Christoph A. Marx, Joseph Seaward, Svetlana Jitomirskaya, Maxim Olshanii
+- **Copyright**: Copyright © 2020 Zaijong Hwang, Christoph A. Marx, Joseph Seaward, Svetlana Jitomirskaya, Maxim Olshanii (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2011.09467 (`arXiv:2011.09467v4`); DOI: https://doi.org/10.21468/SciPostPhys.14.2.017; SciPost Phys. 14, 017 (2023)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Axioms
+
+All definitions, intermediate lemmas, propositions, and theorems from Sections 2–8 of `arXiv:2011.09467v4` are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. Heuristic order-of-magnitude asymptotic approximations in Remark 7.3 and Section 8 (`\ln q_n \sim \ln(a_n!)` and `i(j) \approx 3.43313\,j`) are non-exact heuristic remarks in the source and are not formalized as exact identities. In the unfolded `45^\circ : 45^\circ : 90^\circ` square-grid tiling, both `[.R, .C, .L, .C]` and `[.L, .C, .R, .C]` 4-collision strips naturally occur, and starting at `u = 0` yields `vertCounter = -counterSum` while preserving `|K_{i'(m'(j))}| = |S_j|`. Because the boundary trajectory `x_0 = 0` meets the grid vertex `(1, 1)` in the geometric tiling, Section 8's explicit `x_0 = 0` physical counter statements use the symbolic right-limit (`0+`) fragment sequence `unfoldedBilliardEvents`, while the full-measure theorem (`exists_angle_full_measure_limsup_wcpCounter`) is established directly on non-singular geometric tiling trajectories `geomBilliardEvents`. Two minor index and boundary-gap discrepancies in Section 7 are documented with compiling Lean counterexamples and exact amended statements in `## Formalization Notes`.
+
+## Section-to-Module Mapping
+
+| Paper Section | Compiled Results / Equations | Lean Module (`Papers.arxiv_2011_09467.*`) |
+|:--- |:--- |:--- |
+| Section 2 | Right-triangular billiard events `{L, R, C}`, 2D specular reflection via `Dynamics.planarNormRefl`, physical counter `K_i` (Eq. (1), Figure 1) | [`BilliardTiling.lean`](Papers/arxiv_2011_09467/BilliardTiling.lean) |
+| Section 3 | Rotational trajectory `x_j^{(\alpha)}` (Eqs. (2)–(3)), observable `f^{(\beta)}` (Eqs. (4)–(5)), increments `\epsilon_j^{(\alpha,\beta)}` (Eqs. (6)–(7)), counter `S_j^{(\alpha,\beta)}` (Eq. (8)) | [`Defs.lean`](Papers/arxiv_2011_09467/Defs.lean) |
+| Section 3 | Theorem 3.1 (Eq. (9)): existence of nonempty irrational set `\Sigma \subseteq (0, 1)` with full-measure `\Omega(\sigma)` where `\limsup_{j \to \infty} \lvert S_j \rvert = \infty` | [`MainTheorem.lean`](Papers/arxiv_2011_09467/MainTheorem.lean) |
+| Section 4 | `45^\circ : 45^\circ : 90^\circ` tiling & non-singular geometric crossings `geomBilliardEvents` (Eqs. (12)–(13), Figure 2); alternating counter `P_i`, `C`-interval reduction `Q_m` (Eqs. (10)–(11)), vertical counter `S_j`, unified correspondence `\lvert K_{i'(m'(j))} \rvert = \lvert S_j \rvert`, unboundedness of `K_i` | [`BilliardTiling.lean`](Papers/arxiv_2011_09467/BilliardTiling.lean), [`BilliardCounter.lean`](Papers/arxiv_2011_09467/BilliardCounter.lean), [`Billiard.lean`](Papers/arxiv_2011_09467/Billiard.lean) |
+| Section 5 | Rational trajectory periodicity (Eq. (14)), period sign `\eta_n`, multi-period growth `S_{N q_n} = N S_{q_n}` (Eq. (15)) vs. bounded oscillation | [`Defs.lean`](Papers/arxiv_2011_09467/Defs.lean) |
+| Section 6 | Residue decomposition (Eqs. (19)–(21)), observable characterization (Eq. (22)), Lemma 6.2, increment recurrence (Eq. (23)), Proposition 6.1 (Eq. (16)) | [`RationalAux.lean`](Papers/arxiv_2011_09467/RationalAux.lean) |
+| Section 7 | Continued-fraction realization (Eqs. (28)–(30)), odd-parity modulo-`3` periodicity, full Lebesgue measure of `\Omega(\sigma)` (Remark 7.2, Eqs. (25)–(27)) | [`ContinuedFractionSeq.lean`](Papers/arxiv_2011_09467/ContinuedFractionSeq.lean) |
+| Section 7 | Shadowing horizon `j_m^{(Q)}` (Eq. (39)), trajectory drift & shadowing (Eqs. (40)–(44)), counter matching (Eqs. (45), (49)–(51)), Theorem 7.1 (Eq. (24)) | [`MainTheorem.lean`](Papers/arxiv_2011_09467/MainTheorem.lean) |
+| Section 8 | Explicit parameter `\sigma = [0; 2, 3, 4, \dots]` (Eq. (52)), stride-`4` odd convergent parity, convergents `(p_2, q_2) = (3, 7)`, `(p_6, q_6) = (3015, 6961)`, `(p_{10}, q_{10}) = (25121075, 57999271)`, growth times `j = 28, 55688, 695991252` with `\lvert S_j \rvert \ge 8, 16, 24` and `\lvert K_{i'(m'(j))} \rvert \ge 8, 16, 24` (Figures 3–4), unboundedness of `S_j` and `K_i` at `x_0 = 0` | [`ContinuedFractionSeq.lean`](Papers/arxiv_2011_09467/ContinuedFractionSeq.lean), [`MainTheorem.lean`](Papers/arxiv_2011_09467/MainTheorem.lean), [`Billiard.lean`](Papers/arxiv_2011_09467/Billiard.lean) |
+| Formalization Notes Counterexamples | Compiling counterexamples for the Section 7 hypothesis index shift and positive-measure boundary-gap observable relation inside `\Omega(\sigma)` | [`Errata.lean`](Papers/arxiv_2011_09467/Errata.lean) |

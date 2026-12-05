@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2007.02772"
+  description: "Lean 4 formalization of \"On Lagrange multiplier theorems for non-smooth optimization for a large class of variational models in Banach spaces\" (arXiv:2007.02772)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Lagrange multiplier theorems for non-smooth optimization for a large class of variational models in Banach spaces"
+    authors:
+      - "Fabio Silva Botelho"
+    id: "https://arxiv.org/abs/2007.02772"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2007.02772"
+    source_category: "arxiv"
+    arxiv: "2007.02772"
+    arxiv_version: "v3"
+    submitted_date: "2020-06-29"
+    updated_date: "2023-01-19"
+    note: "source_tarball_sha256=6118e2e98bde11cf65ba22413dd6b20a58f6bd816947d28aab9904bd846d0a1a"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

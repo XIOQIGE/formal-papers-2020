@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.10554"
+  description: "Lean 4 formalization of \"Hund's coupling-assisted ferromagnetic percolation transition in a multiorbital flat band\" (arXiv:2011.10554)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hund's coupling-assisted ferromagnetic percolation transition in a multiorbital flat band"
+    authors:
+      - "Eric Bobrow"
+      - "Junjia Zhang"
+      - "Yi Li"
+    id: "https://arxiv.org/abs/2011.10554"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.10554"
+    source_category: "arxiv"
+    arxiv: "2011.10554"
+    arxiv_version: "v4"
+    submitted_date: "2020-11-20"
+    updated_date: "2021-08-26"
+    doi: "10.1103/PhysRevB.104.064442"
+    venue: "Phys. Rev. B 104, 064442 (2021)"
+    note: "source_tarball_sha256=bff5c49ed726e088bc7323d453dc42dbd4be388f163446c4cb5e81577f8ea727"
+
+classification:
+  arxiv:
+    - "cond-mat.str-el"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

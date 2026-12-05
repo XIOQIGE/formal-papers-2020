@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2012.12096"
+  description: "Lean 4 formalization of \"Persistent fluctuations of the swarm size of Brownian bees\" (arXiv:2012.12096)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Persistent fluctuations of the swarm size of Brownian bees"
+    authors:
+      - "Baruch Meerson"
+      - "Pavel Sasorov"
+    id: "https://arxiv.org/abs/2012.12096"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2012.12096"
+    source_category: "arxiv"
+    arxiv: "2012.12096"
+    arxiv_version: "v1"
+    submitted_date: "2020-12-22"
+    updated_date: "2021-03-22"
+    doi: "10.1103/PhysRevE.103.032140"
+    venue: "Phys. Rev. E 103, 032140 (2021)"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

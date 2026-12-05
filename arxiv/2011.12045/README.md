@@ -1,0 +1,74 @@
+# Equivalence of Isotropic $E$-Curvature and Isotropic $S$-Curvature in Warped Product Finsler Metrics (`arXiv:2011.12045`)
+
+Lean 4 formalization of *On equivalence of two non-Riemannian curvatures in warped product Finsler metrics* (`arXiv:2011.12045`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+All citations below refer to the compiled LaTeX source `main.tex` (`arXiv:2011.12045`, v1).
+
+1. **Fundamental matrix determinant prefactor and fiber determinant factor (Section 2, line 95)**
+   - **Source statement**: Line 95 states $\det(g_{ij}) = \frac{1}{2^{n-1}} \chi^{n-2} \Lambda$.
+   - **Note**: Because $g_{11} = \frac{1}{2} w_{ss}$ and the $(n-1) \times (n-1)$ fiber block has overall factor $\frac{1}{2}$ (`g_{ij} = \frac{1}{2} \chi \bar{a}_{ij} - \frac{1}{2} s \chi_s \bar{\alpha}_{v^i}\bar{\alpha}_{v^j}`), the power of $1/2$ in an $n \times n$ determinant is $2^{-n}$ rather than $2^{-(n-1)}$, and in general coordinates on $\bar{M}$ the fiber Riemannian determinant $\det(\bar{a}_{ij})$ also appears.
+   - **Amended formula**: $\det(g_{ij}) = 2^{-n} \chi^{n-2} \Lambda \det(\bar{a}_{ij}) = \phi^{n+1} \phi_{ss} (\phi - s \phi_s)^{n-2} \det(\bar{a}_{ij})$.
+   - **Formalized witness & theorem**: `det_fundamentalMatrix_warpedFinslerOfW` and `det_fundamentalMatrix_warpedFinslerOfPhi` (`Papers/arxiv-2011.12045/FundamentalMatrix.lean`), and `errata_det_prefactor_counterexample` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`), which verifies for $n = 3$ ($m = 2$), $w(r, s) = 1 + s^2$, $\bar{A} = I_2$ that $\det(g_{ij}) = 1$ whereas $2^{-(n-1)} \chi^{n-2} \Lambda = 2$.
+
+2. **Auxiliary coefficients $W$ and $X$ in Lemma 2.1 (Section 2, line 116)**
+   - **Source statement**: Line 116 defines $W = \frac{2}{\Lambda}$ and $X = \frac{2 w_s \chi_s}{\chi \Lambda}$, and Lemma 2.1 (Eq. (6), line 112) uses $W + X$ in $\Psi$.
+   - **Note**: Inverting the full $n \times n$ block fundamental tensor by Schur complement gives the inverse fiber block $g^{ij} = \frac{2}{\chi}\bar{a}^{ij} + \frac{2 w_s \chi_s}{\chi \Lambda}\bar{\alpha}^{-2} v^i v^j$, so $X = \frac{2 w_s \chi_s}{\chi \Lambda}$ is exact, whereas $W = \frac{2}{\Lambda}$ is a misprint for $W = \frac{2}{\chi}$ (since $\frac{2}{\chi} + \frac{2 w_s \chi_s}{\chi \Lambda} = \frac{2 w_{ss}}{\Lambda}$). Because Lean defines `warpedW = 2 / Λ` and `warpedX = 2 (w_{ss} - 1) / Λ`, the combination entering $\Psi$ satisfies `warpedW + warpedX` $= \frac{2 w_{ss}}{\Lambda} = \frac{2}{\chi} + \frac{2 w_s \chi_s}{\chi \Lambda}$, matching the exact Schur-complement sum.
+   - **Amended formula**: $W + X = \frac{2 w_{ss}}{\Lambda}$ (realized in Lean via `warpedW = 2 / Λ` and `warpedX = 2 (w_{ss} - 1) / Λ` in `Papers/arxiv-2011.12045/MetricAndSpray.lean`).
+   - **Formalized witness & theorem**: `warpedW_add_warpedX` (`Papers/arxiv-2011.12045/MetricAndSpray.lean`), `sprayCoeff_warpedFinslerOfW_succ` (`Papers/arxiv-2011.12045/SprayCoefficients.lean`), and `errata_X_formula_counterexample` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`), evaluating `warpedX` $= 1/2$ vs $2 w_s \chi_s / (\chi \Lambda) = 0$ at $w(r, s) = 1 + s^2$ and $s = 1$.
+
+3. **Radial homogeneity sum of $s_{v^j}$ and resulting spray-divergence / $E$-curvature / $S$-curvature profiles (Section 3, Eq. (15) line 169, Eq. (21) line 200, Proposition 3.2 lines 178–182, Theorem 3.1 lines 232–234, Theorem 3.2 lines 325–358)**
+   - **Source statement**: Eq. (15) (line 169) states $s_{v^j} v^j = 0$ for $j = 2, \dots, n$. Consequently, Eq. (21) (line 200) omits both the fiber spray divergence $\bar{G}^k_{v^k}$ and the $-s \Psi_s$ term from $S = \partial G^m/\partial v^m$; Proposition 3.2 (Eqs. (17)–(18), lines 178–182) omits the factor $1/2$ in $E_{ij} = \frac{1}{2} S_{v^i v^j}$, omits a factor $\bar{\alpha}^{-1}$ in $E_{1j}$, and prints $\phi_s$ instead of $\Phi_s$ in Eq. (18); Theorem 3.1 (Eq. (27), lines 232–234) writes $\Phi_s + n \Psi$ in place of $Q = \Phi_s + (m + 1)\Psi - s \Psi_s$ (and states $\kappa \ne 0$, though $\kappa = ((m + 2)/2) c(x)$ vanishes when $c(x) = 0$); and Theorem 3.2 (Eq. (41), lines 325–358) likewise writes $\Phi_s + n \Psi$ in place of $Q$.
+   - **Note**: Since $s = v^1 / \bar{\alpha}$ is homogeneous of degree $0$ in $(v^1, \dots, v^n)$ and $s_{v^1} = 1/\bar{\alpha}$, Euler's theorem gives $s_{v^1} v^1 + \sum_{j=2}^n s_{v^j} v^j = 0$, hence $\sum_{j=2}^n s_{v^j} v^j = -v^1/\bar{\alpha} = -s \ne 0$.
+   - **Amended formulas**:
+     - $\sum_{j=2}^n s_{v^j} v^j = -s$ (`sum_succ_fderiv_warpedRatio_mul_coord`).
+     - $\sum_{i=1}^n \frac{\partial G^i}{\partial v^i} = \sum_{k=2}^n \frac{\partial \bar{G}^k}{\partial v^k} + \bar{\alpha}\big(\Phi_s + n\Psi - s\Psi_s\big)$ (`sprayDiv_warpedFinslerOfW`).
+     - $E_{11} = \frac{Q_{ss}}{2\bar{\alpha}}$, $E_{1j} = -\frac{s Q_{ss} \bar{a}_{jl} v^l}{2\bar{\alpha}^2}$, $E_{ij} = \frac{(Q - s Q_s)\bar{\alpha}^2 \bar{a}_{ij} + (s^2 Q_{ss} + s Q_s - Q)\bar{a}_{ik}v^k \bar{a}_{jl}v^l}{2\bar{\alpha}^3}$, where $Q = \Phi_s + n\Psi - s\Psi_s$ (`meanBerwaldCurvature_warpedFinslerOfW_*`).
+     - Isotropic $E$-curvature PDE: $Q - s Q_s = (n + 1) c(x) (\phi - s \phi_s)$ (`warpedIsotropicECurvaturePDE`), and isotropic $S$-curvature ODE: $Q + g(r) s = (n + 1) c(x) \phi$ (`warpedIsotropicSCurvatureODE`).
+   - **Formalized witness**: `errata_sum_svj_counterexample` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`), evaluating $\sum_{j=2}^3 s_{v^j} v^j = -3/4 \ne 0$ at $y = (3, 4, 0)$ for $\bar{A} = I_2$.
+
+4. **Busemann--Hausdorff fraction inversion, coordinate conflation, and Holmes--Thompson argument in Lemma 3.1 (Section 3, lines 275–310)**
+   - **Source statement**: Both line 275 (Eq. (36)) and line 310 (Eq. (38)) print $\sigma_{BH} = \dfrac{\int_{-1}^1 (1 - s^2)^{(n-3)/2} \phi(r, s)^{-n}\,ds}{\int_0^\pi \sin^{n-2}(t)\,dt}$ for $dV_{BH}$, and line 276 evaluates $\upsilon$ at $(r^2, r \cos t)$ for $dV_{HT}$. Furthermore, lines 293–298 substitute $v^1 = \frac{s}{\sqrt{1 - s^2}}\bar{\alpha}$ (corresponding to $s = v^1/\alpha \in (-1, 1)$) while writing $F = \alpha \phi(r, s)$ instead of $F = \bar{\alpha}\phi(r, s)$ with $s = v^1/\bar{\alpha} \in \mathbb{R}$.
+   - **Note**: Because $\sigma_{BH} = \mathrm{Vol}(B^n(1)) / \mathrm{Vol}(\{F < 1\})$, the $\phi$-integral belongs in the denominator rather than the numerator, so both line 275 and line 310 print the reciprocal of $\sigma_{BH}$. In line 276, the coordinate $r$ is a base parameter rather than scaled by $r^2$ or $r \cos t$.
+   - **Amended formulas**: In $(r, s)$ coordinates ($s = v^1 / \bar{\alpha} \in \mathbb{R}$), $k_{BH}(r) = \frac{\int_{-\infty}^\infty (1 + s^2)^{-n/2}\,ds}{\int_{-\infty}^\infty \phi(r, s)^{-n}\,ds}$ (`warpedBHFactor`) and $k_{HT}(r) = \frac{\int_{-\infty}^\infty \phi(r, s)\phi_{ss}(r, s)(\phi(r, s) - s\phi_s(r, s))^{n-2}\,ds}{\int_{-\infty}^\infty (1 + s^2)^{-n/2}\,ds}$ (`warpedHTFactor`), with cotangent trigonometric forms `warpedBHTrigFactor` and `warpedHTTrigFactor`.
+   - **Formalized witness**: `busemannHausdorffSigma_warpedFinslerOfPhi`, `holmesThompsonSigma_warpedFinslerOfPhi` (`Papers/arxiv-2011.12045/VolumeForms.lean`), and `errata_bh_fraction_counterexample` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`), verifying for $\phi(r, s) = 2\sqrt{1 + s^2}$ in $n = 3$ that $\sigma_{BH} = 8 \ne 1/8$.
+
+5. **Radial logarithmic-derivative coefficient $g(r)$ and volume-form dependence in Theorem 3.2 and Theorem 1.1 (Section 3, lines 330, 347, 355, 369, 373, 380)**
+   - **Source statement**: Lines 330, 355, and 380 define $g(r) = -r \frac{k'(r)}{k(r)}$, line 347 states $v^m \frac{\partial}{\partial u^m}(\log \sigma_{\bar{\alpha}}) = \bar{\alpha} s r$, line 369 writes $\frac{s \Phi_{ss} - \Phi_s}{s^2} + n \frac{s \Psi_s - \Psi}{s^2} = +(n+1)c(u)\frac{\phi - s\phi_s}{s^2}$ (missing a minus sign on the right-hand side), line 373 writes $\frac{\partial}{\partial s}\left(\frac{\phi_s}{s}\right)$ on the right-hand side, and Theorem 1.1 (lines 62–64, 380) states equivalence of isotropic $E$-curvature and isotropic $S$-curvature without specifying the volume form corresponding to the integration constant $g(r)$.
+   - **Note**: Differentiating $\log \sigma(u) = \log k(r) + \log \sigma_{\bar{\alpha}}(\bar{u})$ along $v = v^1 \frac{\partial}{\partial r} + \bar{v}$ gives $v^1 \frac{\partial}{\partial r}(\log k(r)) = v^1 \frac{k'(r)}{k(r)} = \bar{\alpha} s \frac{k'(r)}{k(r)}$, so $g(r) = -\frac{k'(r)}{k(r)}$ has no extra factor of $r$ (and $v^m \partial_{u^m}(\log \sigma_{\bar{\alpha}})$ cancels against the $\bar{G}^k_{v^k}$ term in the spray divergence, rather than equaling $\bar{\alpha} s r$). In line 369, $\frac{s \Phi_{ss} - \Phi_s}{s^2} = -\frac{\Phi_s - s \Phi_{ss}}{s^2}$ requires a minus sign on the right-hand side, and in line 373, $\frac{\phi - s\phi_s}{s^2} = -\frac{\partial}{\partial s}\left(\frac{\phi}{s}\right)$ involves $\phi/s$ rather than $\phi_s/s$. Finally, in the converse of Theorem 1.1, integrating Eq. (27) yields an integration constant $g(r)$ that produces isotropic $S$-curvature relative to the warped volume density $\sigma(x) = k(r)\sigma_{\bar{\alpha}}(\bar{x})$ solving $-k'(r)/k(r) = g(r)$; the source claim fails in general for the canonical Holmes--Thompson volume $dV_{HT}$ (for example, on an $r$-dependent warped product Randers metric with $\sigma_{HT} = e^{2 x^0}$ and $c(x) > 0$, which has isotropic $E$-curvature but non-isotropic $S$-curvature with respect to $dV_{HT}$).
+   - **Amended statements**: `warpedIsotropicSCurvatureODE` with $g(r) = -k'(r)/k(r)$, `isIsotropicSCurvatureOn_warpedDensity_iff`, and `isIsotropicECurvatureOn_iff_isIsotropicSCurvatureOn_warpedDensity` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`).
+   - **Formalized witness**: `errata_g_factor_counterexample` (`Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean`), verifying for $k(r) = e^r$ at $r = 0$ that $-k'(0)/k(0) = -1 \ne 0 = -0 \cdot k'(0)/k(0)$.
+
+## Source & Attribution
+
+- **Title**: *On equivalence of two non-Riemannian curvatures in warped product Finsler metrics*
+- **Author(s)**: Ranadip Gangopadhyay, Anjali Shriwastawa, Bankteshwar Tiwari
+- **Copyright**: Copyright © 2020 Ranadip Gangopadhyay, Anjali Shriwastawa, Bankteshwar Tiwari (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2011.12045 (`arXiv:2011.12045`); arXiv math.DG (2020)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Assumptions
+
+- **Local coordinate domain**: All theorems are formalized on open coordinate domains $U \subseteq I \times \bar{U} \subseteq \mathbb{R} \times \mathbb{R}^m$ ($n = m + 1$) with a smooth positive-definite fiber metric matrix $\bar{A} : \bar{U} \to \mathrm{PosDef}(m)$ and warped profile $w(r, s) = \phi(r, s)^2 > 0$.
+- **Dimensional scope**: Sufficiency in Theorem 3.1 and Theorem 3.2 hold for all $m \ge 1$ ($n \ge 2$). Necessity in Theorem 3.1 (`warpedIsotropicECurvaturePDE_of_isIsotropicECurvatureOn`) and the converse direction of Theorem 1.1 (`isIsotropicECurvatureOn_implies_exists_warpedDensity_isotropicSCurvature`) require $m \ge 2$ ($n \ge 3$), because the algebraic rank-one elimination on $T_{\bar{x}}\bar{M}$ uses a unit vector $\bar{w}$ orthogonal to $\bar{y}$.
+- **Volume density in Theorem 1.1**: Forward implication (`isIsotropicSCurvatureOn_implies_isIsotropicECurvatureOn_warped`) holds for any positive $C^1$ volume density $\sigma$ on $U$. The converse implication (`isIsotropicECurvatureOn_implies_exists_warpedDensity_isotropicSCurvature`) constructs a positive $C^1$ warped density $\sigma(x) = k(x_0)\sqrt{\det(\bar{A}(\bar{x}))}$ on convex open intervals $I$ from the integration constant $g(r) = -k'(r)/k(r)$.
+
+## Section-to-Module Mapping
+
+| Paper Section / Result | Lean Module | Key Declarations |
+|---|---|---|
+| Sec. 1, Theorem 1.1 | `Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean` | `isIsotropicSCurvatureOn_implies_isIsotropicECurvatureOn_warped`, `isIsotropicECurvatureOn_implies_exists_warpedDensity_isotropicSCurvature`, `isIsotropicECurvatureOn_iff_isIsotropicSCurvatureOn_warpedDensity` |
+| Sec. 2, Warped metrics & derivatives (Eqs. (1)–(2), Eqs. (14)–(16)) | `Papers/arxiv-2011.12045/MetricAndSpray.lean` | `headCoord`, `tailVec`, `joinVec`, `baseAlpha`, `warpedRatio`, `warpedFinslerOfPhi`, `warpedFinslerOfW`, `warpedChi`, `warpedLambda`, `warpedU`, `warpedV`, `warpedW`, `warpedX`, `warpedPhi`, `warpedPsi` |
+| Sec. 2, Fundamental matrix & determinant (Eq. (3)) | `Papers/arxiv-2011.12045/FundamentalMatrix.lean` | `fundamentalMatrix_warpedFinslerOfW_zero_zero`, `_zero_succ`, `_succ_zero`, `_succ_succ`, `det_fundamentalMatrix_warpedFinslerOfW`, `det_fundamentalMatrix_warpedFinslerOfPhi` |
+| Sec. 2, Lemma 2.1 (Eq. (5)) | `Papers/arxiv-2011.12045/SprayCoefficients.lean` | `sprayCoeff_warpedFinslerOfW_eq`, `sprayCoeff_warpedFinslerOfW_zero`, `sprayCoeff_warpedFinslerOfW_succ` |
+| Sec. 3, Proposition 3.2 & Theorem 3.1 (Eqs. (17)–(27)) | `Papers/arxiv-2011.12045/ECurvature.lean` | `warpedSprayDivProfile`, `sprayDiv_warpedFinslerOfW`, `meanBerwaldCurvature_warpedFinslerOfW_zero_zero`, `_zero_succ`, `_succ_zero`, `_succ_succ`, `warpedIsotropicECurvaturePDE`, `isIsotropicECurvatureOn_warpedFinslerOfPhi_iff` |
+| Sec. 3, Lemma 3.1 | `Papers/arxiv-2011.12045/VolumeForms.lean` | `warpedBHFactor`, `warpedHTFactor`, `warpedBHTrigFactor`, `warpedHTTrigFactor`, `busemannHausdorffSigma_warpedFinslerOfPhi`, `holmesThompsonSigma_warpedFinslerOfPhi` |
+| Sec. 3, Theorem 3.2 (Eq. (41)) | `Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean` | `warpedIsotropicSCurvatureODE`, `sCurvatureWith_warpedDensity`, `isIsotropicSCurvatureOn_warpedDensity_iff`, `isIsotropicSCurvatureOn_busemannHausdorff_iff`, `isIsotropicSCurvatureOn_holmesThompson_iff` |
+| Non-vacuity & formalization notes witnesses | `Papers/arxiv-2011.12045/SCurvatureAndEquivalence.lean` | `nonRiemannian_warped_nonvacuity_witness`, `errata_det_prefactor_counterexample`, `errata_X_formula_counterexample`, `errata_sum_svj_counterexample`, `errata_bh_fraction_counterexample`, `errata_g_factor_counterexample` |
+
+## Discrepancies
+
+Five mathematical and typographical discrepancies in `arXiv:2011.12045` (`main.tex`) are documented with exact citations, counterexamples, and amended statements in `## Formalization Notes`.

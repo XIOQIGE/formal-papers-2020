@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2004_06455"
+  description: "Lean 4 formalization of \"Tensor Network Rewriting Strategies for Satisfiability and Counting\" (arxiv:2004.06455)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tensor Network Rewriting Strategies for Satisfiability and Counting"
+    authors:
+      - "Niel de Beaudrap"
+      - "Aleks Kissinger"
+      - "Konstantinos Meichanetzidis"
+    id: "arxiv:2004.06455"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2004.06455"
+    source_category: "arxiv"
+    arxiv: "2004.06455"
+    arxiv_version: "v2"
+    submitted_date: "2020-04-14"
+    updated_date: "2021-09-05"
+    doi: "10.4204/EPTCS.340.3"
+    venue: "EPTCS 340, 2021, pp. 46-59"
+
+classification:
+  arxiv:
+    - "cs.CC"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

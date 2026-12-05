@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2009.12666"
+  description: "Lean 4 formalization of \"Numerical Continuation and Bifurcation Analysis in a Harvested Predator-Prey Model with Time Delay using DDE-Biftool\" (arXiv:2009.12666v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Numerical Continuation and Bifurcation Analysis in a Harvested Predator-Prey Model with Time Delay using DDE-Biftool"
+    authors:
+      - "Juancho A. Collera"
+    id: "https://arxiv.org/abs/2009.12666"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2009.12666"
+    source_category: "arxiv"
+    arxiv: "2009.12666"
+    arxiv_version: "v2"
+    submitted_date: "2020-09-26"
+    updated_date: "2022-09-19"
+    doi: "10.1007/978-981-32-9832-3_12"
+    note: "source_tarball_sha256=0ba4b02c842b024843dc0dff36ec3314b33f0827ba770ef279f4579fef081e00"
+
+classification:
+  arxiv:
+    - "math.DS"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

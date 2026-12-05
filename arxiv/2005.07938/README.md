@@ -1,0 +1,67 @@
+# Efficient Quantization and Weak Covering of High Dimensional Cubes (`arXiv:2005.07938`)
+
+Lean 4 formalization of Jack Noonan and Anatoly Zhigljavsky, *Efficient quantization and weak covering of high dimensional cubes* (`arXiv:2005.07938`, compiled manuscript `Quant-and-weak-covering-Revision-3.tex`).
+
+## Formalization Notes
+
+Notes on mathematical hypotheses surfaced during the Lean 4 formalization of Jack Noonan and Anatoly Zhigljavsky, *Efficient quantization and weak covering of high dimensional cubes*, `arXiv:2005.07938` (`Quant-and-weak-covering-Revision-3.tex`).
+
+### 1. Pointed vs. Unpointed Voronoi Cell Congruence in Single-Cell Reductions
+
+- **Source locations**:
+  - Section 2.1, Eq. `(11)` (, `Quant-and-weak-covering-Revision-3.tex:416–420`): states that if all Voronoi cells $V(Z_i)$, $i = 1, \dots, n$, of an $n$-point design $\mathbb{Z}_n = \{Z_1, \dots, Z_n\}$ in $[-1, 1]^d$ are congruent, then
+    $$\theta(\mathbb{Z}_n) = \frac{1}{\mathrm{vol}(V(Z_1))} \int_{V(Z_1)} \lVert X - Z_1 \rVert^2 \, dX.$$
+  - Section 3.1, Lemma 1 (, `Quant-and-weak-covering-Revision-3.tex:645–648`): states that if all Voronoi cells $V(Z_i)$ of $\mathbb{Z}_n = \{Z_1, \dots, Z_n\}$ are congruent, then for every $Z_i \in \mathbb{Z}_n$,
+    $$C_d(\mathbb{Z}_n, r) = V_{d, Z_i, r} := \frac{\mathrm{vol}(V(Z_i) \cap \mathcal{B}_d(Z_i, r))}{\mathrm{vol}(V(Z_i))}.$$
+
+- **Mathematical nuance**:
+  Both integrands/intersections depend on the distinguished design site $Z_i \in V(Z_i)$, not solely on the subset $V(Z_i) \subseteq \mathbb{R}^d$. If $V(Z_i)$ and $V(Z_j)$ are congruent as unpointed Euclidean subsets ($\varphi(V(Z_i)) = V(Z_j)$ for an ambient Euclidean isometry $\varphi : \mathbb{R}^d \to \mathbb{R}^d$), the quantities $\int_{V(Z_i)} \lVert X - Z_i \rVert^2 \, dX$ and $\mathrm{vol}(V(Z_i) \cap \mathcal{B}_d(Z_i, r))$ need not agree across $i$ unless $\varphi$ also sends $Z_i$ to $Z_j$ (pointed congruence of the pairs $(V(Z_i), Z_i)$).
+
+- **Explicit counterexample under standing assumptions (`Papers/arxiv_2005_07938/UnpointedCongruence.lean`)**:
+  In dimension $d = 5$ with $n = 2 \le 2^5$ distinct points in $[-1, 1]^5$, let `unpointedCongruenceDesign` be given by
+  $$Z_0 = \left(\frac{1}{4}, 1, 0, 0, 0\right), \qquad Z_1 = \left(\frac{13}{20}, \frac{4}{5}, 0, 0, 0\right).$$
+  Because $\lVert Z_0 \rVert^2 = \lVert Z_1 \rVert^2 = \frac{17}{16}$, the perpendicular bisector hyperplane $\{x \in \mathbb{R}^5 : 2 x_1 - x_2 = 0\}$ passes through the origin. Consequently, central inversion $\varphi(x) = -x$ is an ambient Euclidean isometry mapping $V(Z_0)$ bijectively onto $V(Z_1)$ (`isIsometricSet_cubeVoronoiCell_unpointedCongruenceDesign`), with $\mathrm{vol}(V(Z_0)) = \mathrm{vol}(V(Z_1)) = 16$ (`volume_real_cubeVoronoiCell_unpointedCongruenceDesign`). However, $\varphi(Z_0) = -Z_0 \ne Z_1$:
+  1. Direct integration gives $\int_{V(Z_1)} \lVert x - Z_1 \rVert^2 \, dx - \int_{V(Z_0)} \lVert x - Z_0 \rVert^2 \, dx = -\frac{18}{5} \ne 0$ (`setIntegral_norm_sub_sq_unpointedCongruenceDesign_sub`), so $\theta(Z) \ne \mathrm{vol}(V(Z_i))^{-1} \int_{V(Z_i)} \lVert x - Z_i \rVert^2 \, dx$ for every $i \in \{0, 1\}$ (`quantError_unpointedCongruenceDesign_ne_div_volume_setIntegral`).
+  2. At radius $r = \frac{1}{5} > 0$, $\mathcal{B}_5(Z_1, \frac{1}{5}) \subseteq V(Z_1)$ whereas $Z_0 + (0, \frac{1}{10}, 0, 0, 0) \notin [-1, 1]^5$, yielding $V_{5, Z_0, 1/5} < V_{5, Z_1, 1/5}$ and $C_5(Z, \frac{1}{5}) \ne V_{5, Z_i, 1/5}$ for every $i \in \{0, 1\}$ (`cubeCoverage_unpointedCongruenceDesign_ne_voronoiCoverageRatio`, bundled in `exists_unpointed_voronoi_congruent_counterexample`).
+
+- **Formalized statement (`Papers/arxiv_2005_07938/Voronoi.lean`)**:
+  `IsPointedVoronoiCongruent Z` requires that for every pair of indices $i, j$ there exists an ambient Euclidean isometry $\varphi : \mathbb{R}^d \simeq_{\mathrm{isom}} \mathbb{R}^d$ with $\varphi(Z_i) = Z_j$ and $\varphi(V(Z_i)) = V(Z_j)$. Under `Function.Injective Z` and `IsPointedVoronoiCongruent Z`, both Eq. `(11)` (`quantError_eq_div_volume_setIntegral_of_isPointedVoronoiCongruent`) and Lemma 1 (`cubeCoverage_eq_voronoiCoverageRatio_of_isPointedVoronoiCongruent`) hold as stated. Moreover, coordinate sign-flip isometries establish `IsPointedVoronoiCongruent` unconditionally for both canonical design families $\mathbb{D}_{n, \delta}^{(0)}$ (`isPointedVoronoiCongruent_fullCubeDesign`) and $\mathbb{D}_{n, \delta}$ (`isPointedVoronoiCongruent_halfCubeDesign`), so every downstream theorem in Sections 2–4 holds without additional hypotheses.
+
+## Source & Attribution
+
+- **Title**: *Efficient quantization and weak covering of high dimensional cubes*
+- **Author(s)**: Jack Noonan, Anatoly Zhigljavsky
+- **Copyright**: Copyright © 2020 Jack Noonan, Anatoly Zhigljavsky (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2005.07938 (`arXiv:2005.07938`); arXiv math.ST (2020)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All mathematical definitions, constructions, propositions, lemmas, theorems, corollaries, analytical remarks, and closed-form approximation formulas in Sections 1–4 and Appendices A–D of `arXiv:2005.07938` (`Quant-and-weak-covering-Revision-3.tex`) are formalized inside `namespace Papers.arxiv_2005_07938` and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no unproven conjecture hypotheses.
+
+Empirical Monte Carlo estimates, R `SobolSequence` numerical tables, and plotted figures in Section 4 (such as the finite-sample Sobol' sequence values in Tables 1–2 and the rendered curves in Figures 2–10) are numerical illustrations rather than mathematical theorems; every analytical formula, inequality, monotonicity statement, global-minimum claim, and asymptotic limit discussed in Section 4 is proved formally.
+
+## Module Map
+
+All public declarations are exported by `Papers/arxiv_2005_07938.lean` inside `namespace Papers.arxiv_2005_07938`:
+
+- `Papers/arxiv_2005_07938/Defs.lean` — **Sections 1.1–1.3**:
+  Symmetric cube $[-1, 1]^d$ (`symmCube`), nonnegative cube $[0, 1]^d$ (`nonnegCube`), uniform probability measure (`uniformCubeMeasure`), union-of-balls coverage $C_d(\mathbb{Z}_n, r)$ (`cubeCoverage`), single-ball coverage fraction $C_{d, Z, r}$ (`ballCubeFraction`), distance to a design (`designDist`, `designSqDist`), mean squared quantization error $\theta(\mathbb{Z}_n)$ (`quantError`), weak $(1 - \gamma)$-coverage (`IsWeakCoverage`), stochastic dominance and coverage preference (`DominatesQuantization`, `PrefersWeakCoverage`), cumulative distribution and tail-integral identities (`cdf_map_designDist_eq_cubeCoverage`, `quantError_eq_integral_sq_map_designDist`, `quantError_eq_integral_id_map_designSqDist`, `quantError_eq_integral_Ioi_two_mul_sub_cubeCoverage`), quantization comparison under stochastic dominance (`quantError_le_of_cubeCoverage_ge`, `quantError_lt_of_stochastic_dominance`), and continuity in $r$ (`continuous_cubeCoverage`, `continuous_ballCubeFraction`).
+- `Papers/arxiv_2005_07938/Designs.lean` — **Sections 1.4–1.6**:
+  Renormalized quantization error $Q_d(\mathbb{Z}_n)$ (`normQuantError`), normalized radius $R$ (`normRadius`), minimal $(1 - \gamma)$-coverage radius $r_{1 - \gamma}(\mathbb{Z}_n)$ (`weakCoverageRadius`) and its normalized counterpart $R_{1 - \gamma}(\mathbb{Z}_n)$ (`normWeakCoverageRadius`), Definition 1 (`IsOptimalQuantDesign`), Definition 2 (`IsOptimalWeakCoverageDesign`), Definition 3 (`spaceCoveringThickness`, `normCoveringThickness`, `isOptimalWeakCoverageDesign_iff_min_normCoveringThickness`), and the canonical designs $\mathbb{D}^{(0)}$ (`originDesign`), $\mathbb{D}_n^{(0)}$ (`stdFullCubeDesign`), $\mathbb{D}_{n, \delta}^{(0)}$ (`fullCubeDesign`), and $\mathbb{D}_{n, \delta}$ (`halfCubeDesign`) together with its realization via the shifted checkerboard lattice $D_d + \mathbf{1/2}$ (`checkerboardLatticeShift`, `range_halfCubeDesign_half_eq_symmCube_inter_checkerboardLatticeShift`).
+- `Papers/arxiv_2005_07938/Voronoi.lean` — **Sections 2.1–2.3 & Section 3.1**:
+  Cube-restricted Voronoi cells $V(Z_i)$ (`cubeVoronoiCell`), Conway–Sloane quantization ratio (`normQuantError_eq_conway_ratio`), pointed Voronoi congruence (`IsPointedVoronoiCongruent`), single-cell quantization and coverage reductions (`quantError_eq_div_volume_setIntegral_of_isPointedVoronoiCongruent`, `cubeCoverage_eq_voronoiCoverageRatio_of_isPointedVoronoiCongruent`), Proposition 1 (`isPointedVoronoiCongruent_fullCubeDesign`, `cubeVoronoiCell_fullCubeDesign_zero`), and Theorem 1 (`adjacentCube`, `voronoiSpike`, `isPointedVoronoiCongruent_halfCubeDesign`, `cubeVoronoiCell_halfCubeDesign_zero`, `volume_real_cubeVoronoiCell_halfCubeDesign`, `voronoiCoverageRatio_halfCubeDesign_zero_eq_cubeCoverage`).
+- `Papers/arxiv_2005_07938/UnpointedCongruence.lean` — **Sections 2.1 & 3.1 Formalization Note**:
+  Explicit $2$-point design `unpointedCongruenceDesign` in $[-1, 1]^5$ ($d = 5$, $n = 2 \le 2^5$) whose Voronoi cells are congruent under central inversion (`isIsometricSet_cubeVoronoiCell_unpointedCongruenceDesign`) yet fail both unpointed single-cell reductions (`quantError_unpointedCongruenceDesign_ne_div_volume_setIntegral`, `cubeCoverage_unpointedCongruenceDesign_ne_voronoiCoverageRatio`, `exists_unpointed_voronoi_congruent_counterexample`). See `## Formalization Notes`.
+- `Papers/arxiv_2005_07938/Quantization.lean` — **Section 2.4 & Section 4.1**:
+  Theorem 2 closed-form expressions for $\theta(\mathbb{D}_{n, \delta})$ and $Q_d(\mathbb{D}_{n, \delta})$ (`quantError_halfCubeDesign`, `normQuantError_halfCubeDesign`) and sign symmetry (`normQuantError_halfCubeDesign_abs`), Corollary 1 unique optimal parameter $\delta^\ast$ (`optDelta`, `normQuantError_halfCubeDesign_optDelta`, `isLeast_normQuantError_halfCubeDesign_Icc`), Remark 1 Voronoi-centroid characterization (`cellCentroid_cubeVoronoiCell_halfCubeDesign_eq_self_iff`), Remarks 2–3 benchmarks (`normQuantError_halfCubeDesign_half`, `normQuantError_originDesign`, `normQuantError_stdFullCubeDesign`), and Remark 6 / Section 4.1 dimension comparisons (`normQuantError_stdFullCubeDesign_lt_halfCubeDesign_optDelta` for $2 \le d \le 6$, `normQuantError_halfCubeDesign_optDelta_lt_stdFullCubeDesign` for $d \ge 7$, `normQuantError_halfCubeDesign_optDelta_fifteen_lt` for $d \ne 15$, `strictMonoOn_normQuantError_halfCubeDesign_optDelta` on $d \ge 15$, and `tendsto_normQuantError_halfCubeDesign_optDelta` to $1/12$).
+- `Papers/arxiv_2005_07938/CoverageExact.lean` — **Sections 3.2, 3.4 & Appendices A, B**:
+  Theorem 3 exact three-regime formula for $C_d(\mathbb{D}_{n, \delta}, r)$ (`cubeCoverage_halfCubeDesign_of_le_delta`, `cubeCoverage_halfCubeDesign_of_mem_Icc`, `cubeCoverage_halfCubeDesign_of_one_add_delta_le`, `cubeCoverage_halfCubeDesign_eq_ite`) and Lemma 2 upper and lower single-ball bounds (`cubeCoverage_halfCubeDesign_bounds`).
+- `Papers/arxiv_2005_07938/BallMoments.lean` — **Section 3.3 & Appendix D**:
+  Coordinate independence under `uniformCubeMeasure d` (`iIndepFun_coord_uniformCubeMeasure`), exact 1D and $d$-dimensional central moments of $\lVert U - Z \rVert^2$ (`integral_norm_sub_sq_uniformCubeMeasure`, `variance_norm_sub_sq_uniformCubeMeasure`, `centralMoment_three_norm_sub_sq_uniformCubeMeasure`), and the normal and one-term Petrov–Edgeworth approximations (`ballCubeNormalApprox`, `ballCubeEdgeworthApprox`, `ballCubeEdgeworthApprox_eq_petrov`, `halfCubeCoverageEdgeworthApprox`).
+- `Papers/arxiv_2005_07938/BerryEsseenLimits.lean` — **Appendix C (Lemmas 3 & 5)**:
+  Uniform Berry–Esseen error bound (`abs_ballCubeFraction_sub_ballCubeNormalApprox_le`), Lemma 3 split-center limit (`tendsto_ballCubeFraction_splitCenter`), exact full-covering radii for $\mathbb{D}_{n, 1/2}$ and $\mathbb{D}_n^{(0)}$ (`weakCoverageRadius_zero_halfCubeDesign_half`, `weakCoverageRadius_zero_stdFullCubeDesign`), and Lemma 5 asymptotic full-covering radius for $\mathbb{D}_{n, \delta}$ (`tendsto_weakCoverageRadius_zero_div_sqrt`).
+- `Papers/arxiv_2005_07938/Asymptotics.lean` — **Section 3.5 & Appendix C (Lemma 4)**:
+  Asymptotic threshold $\alpha_\ast(\delta) = \frac{1}{2}\sqrt{1/3 + (2\delta - 1)^2}$ (`asymptoticAlpha`, `isLeast_asymptoticAlpha_Icc`), Lemma 4 phase-transition limits (`tendsto_ballCubeFraction_constVec_mul_sqrt`, `tendsto_cubeCoverage_halfCubeDesign_mul_sqrt`, `tendsto_cubeCoverage_halfCubeDesign_of_normRadius`), Theorem 4 high-dimensional limits of weak-coverage radii and weak-to-full covering ratio $1/\sqrt{3}$ (`tendsto_weakCoverageRadius_halfCubeDesign_div_sqrt`, `tendsto_normWeakCoverageRadius_halfCubeDesign`, `tendsto_normWeakCoverageRadius_half_div_full`, `tendsto_weakCoverageRadius_half_div_full`), and a concrete high-dimensional witness at $d = 500$, $\delta = 1/2$, $\gamma = 1/1000$ (`exists_weakCoverage_halfCubeDesign_500_witness`).

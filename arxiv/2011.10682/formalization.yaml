@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2011.10682"
+  description: "Lean 4 formalization of \"Continuous-Time Convergence Rates in Potential and Monotone Games\" (arXiv:2011.10682v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Continuous-Time Convergence Rates in Potential and Monotone Games"
+    authors:
+      - "Bolin Gao"
+      - "Lacra Pavel"
+    id: "https://arxiv.org/abs/2011.10682"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2011.10682"
+    source_category: "arxiv"
+    arxiv: "2011.10682"
+    arxiv_version: "v3"
+    submitted_date: "2020-11-20"
+    updated_date: "2022-02-02"
+    doi: "10.1137/20m1381873"
+    venue: "SIAM Journal on Control and Optimization, Vol. 60, No. 3, pp. 1712-1731 (2022)"
+    note: "Initial arXiv v1 preprint submitted 2020-11-20; staged TeX source corresponds to arXiv v3 updated 2022-02-02; published in SICON June 2022."
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.GT"
+    - "cs.MA"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

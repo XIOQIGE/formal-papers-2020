@@ -1,0 +1,87 @@
+# Battle between Rate and Error in Minimizing Age of Information (`arXiv:2012.09351v1`)
+
+Lean 4 formalization of **Guidan Yao, Ahmed M. Bedewy, and Ness B. Shroff**, *"Battle between Rate and Error in Minimizing Age of Information"*, `arXiv:2012.09351v1` (2020).
+
+## Formalization Notes
+
+The notes below record three mathematical statement discrepancies identified while formalizing **Guidan Yao, Ahmed M. Bedewy, and Ness B. Shroff**, *"Battle between Rate and Error in Minimizing Age of Information"*, `arXiv:2012.09351v1` (`technical_report.tex`), together with the corresponding counterexamples and amended statements in `namespace Papers.arxiv_2012_09351`.
+
+---
+
+### 1. Boundary Equality $d_1(1 - p_2) = d_2(1 - p_1)$ in Theorem 4.1 and Lemma 4.4(ii)
+
+- **Source location**: `structure_algo.tex` lines 8–35 (Theorem 4.1) and `appendix0_1.tex` line 6 (Appendix D, Proof of Lemma 4.4).
+- **Note**: Both parts (i) and (ii) of Theorem 4.1 include the equality boundary $d_1(1 - p_2) = d_2(1 - p_1)$ ($\bar{d}_1 = \bar{d}_2$) and assert that `avgCost` is minimized for general $\beta \in \mathbb{R}$ by a finite scalar threshold $a_1^* \in \mathbb{R}$ in Theorem 4.1(i) (`2` for $a \le a_1^*$, `1` for $a > a_1^*$) and by a finite scalar threshold $a_2^* \in \mathbb{R}$ in Theorem 4.1(ii) (`1` for $a \le a_2^*$, `2` for $a > a_2^*$). In Case 1 of the proof of Lemma 4.4(ii) (`appendix0_1.tex:6`), the condition $d_1(1 - p_2) \le d_2(1 - p_1)$ is rewritten as $\frac{d_1 - d_2}{d_1 p_2 - d_2 p_1} < 1$; however, when $d_1(1 - p_2) = d_2(1 - p_1)$ and $d_2 < d_1$, this ratio equals $1$, so $(1 - \gamma_n p_1) d_2 < (1 - \gamma_n p_2) d_1$ holds for every discount factor $\gamma_n \in (0, 1)$, and the pointwise limit of threshold policies can diverge to $+\infty$ (yielding the constant policy `constHighPolicy` in part (i), or `constLowPolicy` in part (ii) when $\beta > \beta_{\max}$).
+- **Counterexamples (`SourceCounterexamples.lean`)**: At the valid two-rate parameters $(d_1, d_2, p_1, p_2) = (2, 1, 1/3, 2/3)$ satisfying $0 < d_2 < d_1$, $0 \le p_1 < p_2 < 1$, and $d_1(1 - p_2) = 2/3 = d_2(1 - p_1)$:
+  - `erratum_theorem1_i_boundary`: at $\beta = \beta_{\max} = \bar{\Delta}^* = 7/2$, `optAvgAge = 7/2` and `optAvgCost = 0` (attained by `constHighPolicy 2 1`), whereas every finite threshold $a_1^* \in \mathbb{R}$ in `lowAfterThresholdPolicy` incurs strictly positive cost `avgCost > 0` and strictly larger average age `avgAge > 7/2`.
+  - `erratum_theorem1_ii_boundary`: at $\beta = 100$, `constLowPolicy 2 1` achieves `avgCost = -192` and `optAvgCost ≤ -192`, whereas every finite threshold $a_2^* \in \mathbb{R}$ in `highAfterThresholdPolicy` incurs strictly larger cost `avgCost > -192`.
+- **Amended theorems (`VanishingDiscount.lean`, `ThresholdOptimality.lean`)**:
+  - `lemma3_candi_part2_lowAfter` and `theorem1_i_finite` establish a finite scalar threshold $a_1^* \in \mathbb{R}$ under strict inequality $d_1(1 - p_2) < d_2(1 - p_1)$, while `theorem1_i_ext` and `theorem1_ii_ext` establish optimality on the closed regimes $d_1(1 - p_2) \le d_2(1 - p_1)$ and $d_2(1 - p_1) \le d_1(1 - p_2)$ over extended thresholds `Option ℝ` (including $a^* = +\infty$).
+  - `theorem1_ii_finite_of_le_betaMax`, `theorem1_i_optAvgAge`, and `theorem1_ii_optAvgAge` prove that for $\beta \le \beta_{\max}$ (and in particular at the optimal AoI $\beta = \bar{\Delta}^*$), `constHighPolicy` (equivalently `highAfterThresholdPolicy d₁ d₂ (-1)`) is optimal across the entire closed regime $d_2(1 - p_1) \le d_1(1 - p_2)$.
+
+---
+
+### 2. Typographical Formulas in Table 1 and Floor/Ceiling Indices in Algorithm 1
+
+- **Source location**: `structure_algo.tex` (Table 1 and Algorithm 1, Line 21).
+- **Statement discrepancies**:
+  1. In Table 1, the row for $B_1$ prints $-A_2 + \dots$ instead of $-A_1 + \dots$ (mixing in the unrelated Regime-2 parameter $k_2$), and the row for $C_1$ prints $(1 - p_1)(0.5 d_2^2 - \beta d_2 + \frac{1}{1 - p_2}) d_2^2$ instead of $(1 - p_1)(0.5 d_2^2 - \beta d_2 + \frac{d_2^2}{1 - p_2})$ (multiplying the first two terms by an extra $d_2^2$, whereas the stationary balance derivation in Appendix G, `appendix6.tex` lines 27–47, requires $A_1 + B_1 + C_1$ at $y = 1$ to cancel the $d_2$-terms and match the `constLowPolicy` cost).
+  2. In Algorithm 1, Line 21, after golden-section narrowing to $[y_0, y_1] \subseteq (0, 1]$ with $p_2 y_1 < y_0$, the candidate integer exponents are written as $t_1 = \lfloor \log_{p_2} y_0 \rfloor$ and $t_2 = \lceil \log_{p_2} y_1 \rceil$. Because $0 < p_2 < 1$, $\log_{p_2}$ is strictly decreasing ($\log_{p_2} y_1 \le \log_{p_2} y_0$), so rounding the larger number down and the smaller number up can miss the true integer minimizer $m^*$ when $\log_{p_2} y_1 < m^* < \log_{p_2} y_0$; the integer exponents bracketing $[\log_{p_2} y_1, \log_{p_2} y_0]$ form the closed integer interval $[\lfloor \log_{p_2} y_1 \rfloor, \lceil \log_{p_2} y_0 \rceil]$ (modeled by `Finset.Icc`, of cardinality at most $3$ since $p_2 y_1 < y_0$ implies $\log_{p_2} y_0 - \log_{p_2} y_1 < 1$).
+- **Counterexamples (`SourceCounterexamples.lean`)**:
+  - `erratum_table1_printed_B1_C1`: at $(d_1, d_2, p_1, p_2, y, k_1, \beta) = (10, 4, 1/3, 3/5, 3/5, 0, 15)$, `avgCostLowAfter` equals $378/19$ whereas `table1PrintedAvgCostLowAfter` at $k_2 = 0$ equals $-19122/19$; for `lowAfterThresholdPolicy 10 4 11` ($m_1 = 1, k_1 = 1$), `table1PrintedB₁ ≠ coeffB₁` for all $k_2 \in \mathbb{N}$, `table1PrintedC₁ = -528 ≠ -8 = coeffC₁`, and `avgCost ≠ table1PrintedAvgCostLowAfter` for all $k_2 \in \mathbb{N}$; and in the strict low-rate-favored regime $(d_1, d_2, p_1, p_2, \beta) = (3, 2, 1/10, 3/5, 47/12)$ at $a_1^* = 7/2$ ($m_1 = 1, k_1 = 0$), `avgCost = 66/25` differs from `table1PrintedAvgCostLowAfter` for all $k_2 \in \mathbb{N}$.
+  - `erratum_alg1_line218_floor_ceil`: at $(d_1, d_2, p_1, p_2, k_1) = (3, 2, 1/10, 3/5, 0)$ and midpoint $\beta = (\beta_{\min} + \beta_{\max}) / 2 = 47/12$, two golden-section steps (`Optimization.goldenSectionIter J₁ 2 0 1`) satisfy the loop guard $p_2 y_1 \ge y_0$ at steps $0$ and $1$ and exit at step $2$ with $(y_0, y_1) = (\tau, 1)$ where $\frac{3}{5} \cdot 1 < \tau$; at exit, `alg1PrintedCandPair` evaluates to $(0, 0)$ with cost $J_1(1, 0, 47/12) = 11/4$, whereas $m = 1$ achieves strictly lower cost $J_1(3/5, 0, 47/12) = 66/25 < 11/4$.
+- **Amended definitions and theorems (`CostEquivalence.lean`, `ThresholdAlgebra.lean`, `QuasiConvexity.lean`, `ThresholdAlgorithm.lean`)**:
+  - `coeffB₁` and `coeffC₁` in `CostEquivalence.lean` use $-A_1$ and $(1 - p_1)(\frac{1}{2} d_2^2 - \beta d_2 + \frac{d_2^2}{1 - p_2})$, verified against the exact Markov chain cost by `avgCost_lowAfterThresholdPolicy_of_lt`, `avgCost_lowAfterThresholdPolicy_of_ge` (`ThresholdAlgebra.lean`), and `avgCost_branchLowAfterCausalPolicy` (`ThresholdAlgorithm.lean`).
+  - `exists_mem_pair_floor_ceil_isMin_pow`, `exists_goldenSectionIter_bracket_isMin_pow`, and `alg1InnerOptCost_eq_optAvgCost` prove exactness of searching over the closed integer interval $[\lfloor \log_{p_2} y_1 \rfloor, \lceil \log_{p_2} y_0 \rceil]$ (`Finset.Icc`, cardinality $\le 3$).
+
+---
+
+### 3. Multi-Rate $Q^\alpha$ Supermodularity and Policy Monotonicity Discussion in Section 5
+
+- **Source location**: `simu_conclusion.tex` lines 5–11 (Section 5).
+- **Note**: Section 5 discusses the extension to $N \ge 3$ transmission rates ordered with strictly decreasing delays $d_1 > d_2 > \dots > d_N > 0$ and strictly increasing error probabilities $p_1 < p_2 < \dots < p_N$, remarking (without proof) that applying the two-rate supermodularity argument yields (i) under $\bar{d}_1 \le \bar{d}_2 \le \dots \le \bar{d}_N$, supermodularity of $Q^\alpha(a, u)$ in $(a, u)$ and monotonically non-increasing optimal decisions in age, and (ii) under $\bar{d}_1 \ge \bar{d}_2 \ge \dots \ge \bar{d}_N$, monotonically non-decreasing optimal decisions in age. Unlike the $N = 2$ case where every state step is bounded by $\max(d_1, d_2)$ and the initial linear weight fixes all pairwise slope differences simultaneously, for $N \ge 3$ an intermediate rate can dominate at $a = 0$ while a faster high-error rate temporarily undercuts both extremes at an intermediate positive age before the minimum-mean-delay rate dominates at large ages.
+- **Counterexamples (`MultiRateCounterexample.lean`)**: On the genuine $N = 3$ status-update MDP (`MultiRateModel.lean`) with delays $d = (3, 2, 1)$ and error probabilities $p = (1/10, 2/3, 7/8)$, which satisfy $3 > 2 > 1 > 0$, $0 < 1/10 < 2/3 < 7/8 < 1$, and strictly increasing mean delays $\bar{d} = (10/3, 6, 8)$:
+  - `erratum_multirate_qval_not_supermodular` and `erratum_multirate_qval_not_submodular`: at $\beta = 5$ and $\alpha = 99/100$, $Q^\alpha(a, u)$ violates supermodularity at $a_1 = 0 < a_2 = 1$, $u_1 = 1 < u_2 = 2$ and violates submodularity at $a_0 = 0 < a_1 = 1$, $u_1 = 0 < u_2 = 1$.
+  - `erratum_multirate_disc_policy_not_monotone`: at $\beta = 5$ and $\alpha = 99/100$, every stationary policy achieving `multiOptDiscCost` from all initial states must choose $\pi(0) = 1$, $\pi(1) = 2$, and $\pi(2) = 0$ (at age states $0, 1, 2$), and is therefore neither antitone nor monotone in age.
+  - `erratum_multirate_vanishing_discount_avg_policy_not_monotone`: at $\beta = 5$, the non-monotone policy `erratum3CounterPolicy` ($0 \mapsto 1$, $1 \mapsto 2$, $a \ge 2 \mapsto 0$) uniquely attains the strict minimum in the average-cost Poisson optimality equation at $(g, h)$ with $g = -1/2$ (`h = erratum3AvgPot`), achieves optimal average cost `multiOptAvgCostFrom = -1/2` from every initial state, and is neither antitone nor monotone in age.
+- **Positive multi-rate regime (`MultiRateModel.lean`)**: `multiRate_fastest_avgOptimal_of_meanDelay_ge` proves that in Case (ii), whenever the fastest rate $u_*$ simultaneously has minimum delay $d_{u_*} \le d_u$ and minimum mean delay $\bar{d}_{u_*} \le \bar{d}_u$ for all $u$ and $\beta \le (\frac{1}{1 - p_{u_*}} + \frac{1}{2}) d_{u_*}$ (which holds in particular at the optimal multi-rate AoI $\beta^*$), constantly selecting $u_*$ (a trivially non-decreasing policy) is average-cost optimal across all causal policies.
+
+## Source & Attribution
+
+- **Title**: *Battle between Rate and Error in Minimizing Age of Information*
+- **Author(s)**: Guidan Yao, Ahmed M. Bedewy, Ness B. Shroff
+- **Copyright**: `\copyrightyear{2018}` (retained verbatim from the ACM template header in `technical_report.tex`); Copyright © 2020 Guidan Yao, Ahmed M. Bedewy, Ness B. Shroff
+- **Source**: https://arxiv.org/abs/2012.09351 (`arXiv:2012.09351v1`); arXiv `cs.IT` (2020)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Compiled TeX coverage**: Formalizes the mathematical definitions, constructions, lemmas, propositions, theorems, algorithm analysis, and multi-rate discussion compiled from `technical_report.tex` across Sections 1–5 and Appendices A–G (`intro.tex`, `model.tex`, `optimization_prob.tex`, `structure_algo.tex`, `simu_conclusion.tex`, `appendix0.tex`, `appendix1.tex`, `appendix2.tex`, `appendix0_1.tex`, `appendix3.tex`, `appendix4.tex`, `appendix6.tex`; note that `appendix5.tex` is commented out in `technical_report.tex:148`).
+- **Statement repairs & formalization notes**: Three mathematical discrepancies in `arXiv:2012.09351v1`—the regime boundary $d_1(1 - p_2) = d_2(1 - p_1)$ in Theorem 4.1 / Lemma 4.4(ii), typographical expressions in Table 1 and Line 21 of Algorithm 1, and the $N$-rate monotonicity discussion in Section 5—are documented in `## Formalization Notes` alongside compiling counterexamples on the genuine MDP carriers and sharp amended theorems.
+- **Empirical plot boundary**: Section 6 (`simu_conclusion.tex:31-76`) reports numerical evaluations, empirical comparison plots, and Table 2; empirical plot generation is outside the scope of theorem formalization, while Algorithm 1's finite-step convergence and policy synthesis are formally proved and instantiated on concrete numerical parameters (`witness_alg1_convergence`).
+
+## Mathematical Overview & Canonical Carriers
+
+The paper studies a generate-at-will status-update system choosing at each transmission opportunity between a slow reliable rate ($u = 0$, delay $d_1$, error probability $p_1$) and a fast error-prone rate ($u = 1$, delay $d_2 < d_1$, error probability $p_2 > p_1$).
+
+- **Continuous-time AoI & trajectory measure**: `ageTrajectory` defines the continuous-time sawtooth Age of Information $\Delta(t)$ from sample paths, `intervalIntegral_ageTrajectory` links `∫ t in 0..T, Δ(t)` (`intervalIntegral`) to per-step quadratic areas, `pathMeasure` constructs the induced probability measure on trajectories `(ℕ → AgeState d₁ d₂ × Fin 2)` for arbitrary history-dependent `CausalPolicy` schedules via `ProbabilityTheory.Kernel.trajMeasure` (Ionescu–Tulcea), and `contAvgAge_eq_avgAge` / `contOptAvgAge_eq_optAvgAge` prove the expectation-level reduction from the continuous-time ratio $\limsup_{n \to \infty} \mathbb{E}[\int_0^{D_n} \Delta(t)\,dt] / \mathbb{E}[D_n]$ to the discrete stage-area ratio.
+- **Fractional Dinkelbach reduction & MDP analysis**: `CostEquivalence` reduces long-run average AoI minimization (`optAvgAge`) to the parametric average-cost MDP (`optAvgCost` with per-step cost $C(a, u; \beta)$) and brackets $\bar{\Delta}^* \in [\beta_{\min}, \beta_{\max}]$. `DiscountedMDP` and `VanishingDiscount` establish the $\alpha$-discounted Bellman equation, weighted Banach contraction of value iteration, $Q^\alpha$ supermodularity/submodularity, Sennott's Conditions A1 and A2, and Cantor-diagonal vanishing-discount convergence to average-optimal threshold policies.
+- **Quasiconvexity & Algorithm 1**: `ThresholdAlgebra`, `QuasiConvexity`, `ThresholdOptimality`, and `ThresholdAlgorithm` derive the exact rational cost formulas $J_1, J_2$ via Poisson equations, prove strict unimodality and `QuasiconvexOn ℝ (Set.Ioc 0 1)` of $y \mapsto J_1(y, k_1, \beta)$, connect Algorithm 1's inner golden-section loop to `PaperLib.Optimization.OneDimUnimodal` (`Optimization.goldenSectionIter`), and prove exactness and geometric convergence of the outer bisection loop on $[\beta_{\min}, \beta_{\max}]$.
+
+## Module Structure
+
+| Module | Summary of Formalized Results |
+|:--- |:--- |
+| `Papers/arxiv_2012_09351/SystemModel.lean` | Section 2 & Section 3.2: `AgeState`, `deliveryTime`, `ageTrajectory`, `intervalIntegral_ageTrajectory`, `StationaryPolicy`, `CausalPolicy`, `stepKernel`, `pathMeasure`, `trajDeliveryTime`, `trajAgeTrajectory`, `integral_intervalIntegral_trajAgeTrajectory` |
+| `Papers/arxiv_2012_09351/CostEquivalence.lean` | Section 3 & Appendices A, F: `contAvgAge`, `contOptAvgAge`, `contAvgAge_eq_avgAge`, `contOptAvgAge_eq_optAvgAge`, `avgAge`, `optAvgAge`, `avgCost`, `optAvgCost`, Lemma 3.1, Lemma 4.5, repaired Table 1 coefficients and $J_1, J_2$ |
+| `Papers/arxiv_2012_09351/DiscountedMDP.lean` | Section 4.1.2 & Appendices B, C, E: Proposition 4.2(a)–(c), Lemma E.1, Lemma 4.3(i)–(ii) |
+| `Papers/arxiv_2012_09351/ThresholdAlgebra.lean` | Section 4.1.1, Section 4.2, & Appendix G: `lowAfterThresholdPolicy`, `highAfterThresholdPolicy`, integer thresholds $(m_i, n_i, k_i)$, Poisson-equation exact evaluation of $J_1, J_2$, Regime-2 algebraic domination |
+| `Papers/arxiv_2012_09351/QuasiConvexity.lean` | Section 4.2 & Appendix G: Theorem 4.6(i) (`quasiconvexOn_avgCostLowAfter`, `existsUnique_isStrictUnimodalMinOn_avgCostLowAfter`), golden-section inner search bracketing (`alg1InnerOptCost`) |
+| `Papers/arxiv_2012_09351/VanishingDiscount.lean` | Section 4.1.2 & Appendices D, E: Sennott Conditions A1 (`condition_a1_constHighPolicy`) and A2 (`condition_a2_optDiscCost_lower_bound`), Cantor diagonalization, Lemma 4.4(i)–(ii) |
+| `Papers/arxiv_2012_09351/ThresholdOptimality.lean` | Sections 4.1.1 & 4.2 & Appendix G: Theorem 4.1 (`theorem1_i_ext`, `theorem1_ii_ext`, `theorem1_i_finite`, `theorem1_ii_finite`, `theorem1_ii_finite_of_le_betaMax`, `theorem1_i_optAvgAge`, `theorem1_ii_optAvgAge`) and Theorem 4.6(ii) (`theorem2_ii_optAvgCost`) |
+| `Papers/arxiv_2012_09351/ThresholdAlgorithm.lean` | Section 4.2, Algorithm 1: `branchLowAfterCausalPolicy`, `alg1StepCost_eq_optAvgCost`, `alg1_terminates_and_accurate`, `tendsto_alg1Beta`, `alg1_optPolicy_regime1`, `alg1_optPolicy_regime2`, `witness_alg1_convergence` |
+| `Papers/arxiv_2012_09351/SourceCounterexamples.lean` | Boundary counterexamples for Theorem 4.1 (`erratum_theorem1_i_boundary`, `erratum_theorem1_ii_boundary`), Table 1 & Algorithm 1 Line 21 discrepancy witnesses, and joint non-vacuity witnesses |
+| `Papers/arxiv_2012_09351/MultiRateModel.lean` | Section 5 $N$-rate MDP: `MultiAgeState`, `multiPathMeasure`, Bellman/Poisson verification theorems, and `multiRate_fastest_avgOptimal_of_meanDelay_ge` |
+| `Papers/arxiv_2012_09351/MultiRateCounterexample.lean` | Section 5 $3$-rate counterexamples to $Q^\alpha$ supermodularity/submodularity and discounted/average-cost policy monotonicity |

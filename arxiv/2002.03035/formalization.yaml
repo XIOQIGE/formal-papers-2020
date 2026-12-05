@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2002.03035"
+  description: "Lean 4 formalization of \"The Wasserstein Proximal Gradient Algorithm\" (arXiv:2002.03035v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Wasserstein Proximal Gradient Algorithm"
+    authors:
+      - "Adil Salim"
+      - "Anna Korba"
+      - "Giulia Luise"
+    id: "https://arxiv.org/abs/2002.03035"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2002.03035"
+    source_category: "arxiv"
+    arxiv: "2002.03035"
+    arxiv_version: "v3"
+    submitted_date: "2020-02-07"
+    updated_date: "2021-02-21"
+    note: "source_tarball_sha256=235d4f794827dd0a2b48d88c2170c306e98ec8a3b8b5af825264194b718ab017"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2002.06785"
+  description: "Lean 4 formalization of \"Weighted CBMO estimates for the commutators of matrix Hausdorff operator on Heisenberg group\" (arXiv:2002.06785v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Weighted CBMO estimates for the commutators of matrix Hausdorff operator on Heisenberg group"
+    authors:
+      - "Amna Ajaib"
+      - "Amjad Hussain"
+    id: "https://arxiv.org/abs/2002.06785v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2020
+    url: "https://arxiv.org/abs/2002.06785v1"
+    source_category: "arxiv"
+    arxiv: "2002.06785"
+    arxiv_version: "v1"
+    submitted_date: "2020-02-17"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
