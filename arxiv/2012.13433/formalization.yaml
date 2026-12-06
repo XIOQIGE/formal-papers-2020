@@ -47,5 +47,18 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: >-
+    Five statement discrepancies in arXiv:2012.13433v1, see README,
+    Formalization Notes: each has a compiling Lean counterexample on a
+    genuine carrier and a sharp repair. The items are the exact vs.
+    lower-bound densities in the intermediate L^q convolution bound of
+    Theorem 4 (counterexample
+    not_exists_abs_const_rpow_norm_addConvolution_sub_le_of_le), the -1
+    ceiling term in Theorem 8 when sqrt(epsilon) p < 1/2, the 3-delta
+    boundary width in Lemma 11, parameter/exceptional-set/cardinality
+    adjustments in Propositions 13 and 14, and maximum-cardinality vs.
+    inclusion-maximal proper subgroups in Theorem 19.
+
 review:
   status: "agent-reviewed"
