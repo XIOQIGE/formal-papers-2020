@@ -10,11 +10,11 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.lipics_stacs_2020_47.Combinatorics
 public import Papers.lipics_stacs_2020_47.Defs
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Data.Fintype.Basic
 
+import Papers.lipics_stacs_2020_47.Combinatorics
 import CslibFrontier.Foundations.Combinatorics.SmallSubsets
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.PDeriv

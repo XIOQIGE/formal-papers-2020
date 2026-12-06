@@ -656,13 +656,16 @@ gates. -/
   1 + c.topCount + c.midCount + c.botCount
 
 theorem topCount_le_size (c : DepthFourCircuit F σ) : c.topCount ≤ c.size := by
-  simp only [size]; omega
+  change c.topCount ≤ 1 + c.topCount + c.midCount + c.botCount
+  omega
 
 theorem botCount_le_size (c : DepthFourCircuit F σ) : c.botCount ≤ c.size := by
-  simp only [size]; omega
+  change c.botCount ≤ 1 + c.topCount + c.midCount + c.botCount
+  omega
 
 theorem size_pos (c : DepthFourCircuit F σ) : 0 < c.size := by
-  simp only [size]; omega
+  change 0 < 1 + c.topCount + c.midCount + c.botCount
+  omega
 
 /-- Polynomial computed by the `j`-th middle `Σ` gate. -/
 @[expose] noncomputable def midPoly (c : DepthFourCircuit F σ) (j : Fin c.midCount) :
@@ -704,14 +707,17 @@ at most `r v`. -/
   c.eval = f
 
 theorem computes_iff (c : DepthFourCircuit F σ) (f : MvPolynomial σ F) :
-    c.Computes f ↔ c.eval = f := Iff.rfl
+    c.Computes f ↔ c.eval = f := by
+  change (c.eval = f) ↔ (c.eval = f)
+  exact Iff.rfl
 
 theorem midPoly_eq_sum (c : DepthFourCircuit F σ) (j : Fin c.midCount) :
     c.midPoly j = ∑ b : Fin c.botCount, monomial (c.botMonom b) (c.midWeight j b) := rfl
 
 theorem topPoly_eq_smul_prod (c : DepthFourCircuit F σ) (i : Fin c.topCount) :
     c.topPoly i = c.topCoeff i • ∏ u : Fin (c.topFanin i), c.midPoly (c.topInputs i u) := by
-  simp [topPoly, MvPolynomial.C_mul']
+  change C (c.topCoeff i) * ∏ u : Fin (c.topFanin i), c.midPoly (c.topInputs i u) = _
+  simp [MvPolynomial.C_mul']
 
 theorem eval_eq_sum_topPoly (c : DepthFourCircuit F σ) :
     c.eval = ∑ i : Fin c.topCount, c.topPoly i := rfl
@@ -805,7 +811,7 @@ theorem midPoly_restrict (c : DepthFourCircuit F σ) (ρ : σ → Bool) (j : Fin
     (c.restrict ρ).midPoly j = restrictAlgHom F ρ (c.midPoly j) := by
   classical
   simp only [midPoly, restrict, map_sum]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  refine Finset.sum_congr rfl fun (b : Fin c.botCount) _ ↦ ?_
   rw [restrictAlgHom_monomial]
   split_ifs <;> simp
 
@@ -1068,7 +1074,7 @@ theorem midPoly_project (c : DepthFourCircuit F σ) (π : σ → Option τ) (j :
     (c.project π).midPoly j = projectAlgHom F π (c.midPoly j) := by
   classical
   simp only [midPoly, project, map_sum]
-  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  refine Finset.sum_congr rfl fun (b : Fin c.botCount) _ ↦ ?_
   rw [projectAlgHom_monomial]
   split_ifs <;> simp
 

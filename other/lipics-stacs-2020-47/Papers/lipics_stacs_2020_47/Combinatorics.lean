@@ -349,18 +349,64 @@ theorem card_biUnion_ge_of_second_moment {ι α : Type*} [DecidableEq ι] [Decid
     nlinarith
 
 /-- **Lemma 6 (Strong Inclusion-Exclusion [22]).** Let `W₁, …, W_t` be finite subsets of a set `W`.
-For `λ ≥ 1`, if `∑_{i ≠ j} |W_i ∩ W_j| ≤ λ ∑_i |W_i|`, then
+For `λ ≥ 1`, if `∑_{i < j} |W_i ∩ W_j| ≤ λ ∑_i |W_i|`, then
 `|⋃_i W_i| ≥ (1 / (4 λ)) ∑_i |W_i|`. -/
-theorem lemma6_strong_inclusion_exclusion {ι α : Type*} [DecidableEq ι] [DecidableEq α]
+theorem lemma6_strong_inclusion_exclusion {ι α : Type*} [LinearOrder ι] [DecidableEq α]
     (s : Finset ι) (W : ι → Finset α) {lam : ℝ} (hlam : 1 ≤ lam)
-    (hinter : (∑ i ∈ s, ∑ j ∈ s.erase i, ((W i ∩ W j).card : ℝ)) ≤
+    (hinter : (∑ i ∈ s, ∑ j ∈ s.filter (fun j ↦ i < j), ((W i ∩ W j).card : ℝ)) ≤
       lam * ∑ i ∈ s, ((W i).card : ℝ)) :
     (1 / (4 * lam)) * (∑ i ∈ s, ((W i).card : ℝ)) ≤ ((s.biUnion W).card : ℝ) := by
-  have hbound := card_biUnion_ge_of_second_moment s W (by linarith) hinter
+  have hdouble :
+      (∑ i ∈ s, ∑ j ∈ s.erase i, ((W i ∩ W j).card : ℝ)) =
+        2 * ∑ i ∈ s, ∑ j ∈ s.filter (fun j ↦ i < j), ((W i ∩ W j).card : ℝ) := by
+    have hsplit : ∀ i ∈ s,
+        (∑ j ∈ s.erase i, ((W i ∩ W j).card : ℝ)) =
+          (∑ j ∈ s.filter (fun j ↦ i < j), ((W i ∩ W j).card : ℝ)) +
+            (∑ j ∈ s.filter (fun j ↦ j < i), ((W i ∩ W j).card : ℝ)) := by
+      intro i _
+      have herase : s.erase i = s.filter (fun j ↦ i < j) ∪ s.filter (fun j ↦ j < i) := by
+        ext j
+        simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_filter]
+        constructor
+        · rintro ⟨hne, hj⟩
+          rcases lt_or_gt_of_ne hne with hlt | hgt
+          · exact Or.inr ⟨hj, hlt⟩
+          · exact Or.inl ⟨hj, hgt⟩
+        · rintro (⟨hj, hgt⟩ | ⟨hj, hlt⟩)
+          · exact ⟨ne_of_gt hgt, hj⟩
+          · exact ⟨ne_of_lt hlt, hj⟩
+      have hdisj : Disjoint (s.filter (fun j ↦ i < j)) (s.filter (fun j ↦ j < i)) := by
+        rw [Finset.disjoint_filter]
+        intro j _ hij hji
+        exact lt_asymm hij hji
+      rw [herase, Finset.sum_union hdisj]
+    rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
+    have hswap :
+        (∑ i ∈ s, ∑ j ∈ s.filter (fun j ↦ j < i), ((W i ∩ W j).card : ℝ)) =
+          ∑ i ∈ s, ∑ j ∈ s.filter (fun j ↦ i < j), ((W i ∩ W j).card : ℝ) := by
+      calc
+        (∑ i ∈ s, ∑ j ∈ s.filter (fun j ↦ j < i), ((W i ∩ W j).card : ℝ))
+          = ∑ i ∈ s, ∑ j ∈ s, if j < i then ((W i ∩ W j).card : ℝ) else 0 := by
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [Finset.sum_filter]
+        _ = ∑ j ∈ s, ∑ i ∈ s, if j < i then ((W j ∩ W i).card : ℝ) else 0 := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+            rw [Finset.inter_comm]
+        _ = ∑ j ∈ s, ∑ i ∈ s.filter (fun i ↦ j < i), ((W j ∩ W i).card : ℝ) := by
+            refine Finset.sum_congr rfl fun j _ ↦ ?_
+            rw [← Finset.sum_filter]
+    rw [hswap, two_mul]
+  have hinter2 :
+      (∑ i ∈ s, ∑ j ∈ s.erase i, ((W i ∩ W j).card : ℝ)) ≤
+        (2 * lam) * ∑ i ∈ s, ((W i).card : ℝ) := by
+    rw [hdouble]
+    linarith
+  have hbound := card_biUnion_ge_of_second_moment s W (by linarith) hinter2
   have hS_nonneg : 0 ≤ ∑ i ∈ s, ((W i).card : ℝ) :=
     Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
   have h1 : (1 / (4 * lam)) * (∑ i ∈ s, ((W i).card : ℝ)) ≤
-      (∑ i ∈ s, ((W i).card : ℝ)) / (1 + lam) := by
+      (∑ i ∈ s, ((W i).card : ℝ)) / (1 + 2 * lam) := by
     rw [one_div_mul_eq_div]
     refine div_le_div_of_nonneg_left hS_nonneg (by linarith) (by linarith)
   exact le_trans h1 hbound

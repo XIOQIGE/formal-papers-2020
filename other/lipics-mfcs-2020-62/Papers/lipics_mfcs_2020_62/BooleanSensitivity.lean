@@ -15,7 +15,6 @@ public import Cslib.Foundations.Data.BitString
 public import CslibFrontier.Computability.QueryComplexity.Degree
 public import CslibFrontier.Computability.QueryComplexity.OneSided
 public import Papers.lipics_mfcs_2020_62.LinearDependencies
-import CslibFrontier.Computability.QueryComplexity.Huang
 import CslibFrontier.Computability.QueryComplexity.NisanSzegedy
 import CslibFrontier.Foundations.BooleanAnalysis.Fourier
 import CslibFrontier.Foundations.BooleanAnalysis.LowDegree
@@ -473,12 +472,6 @@ theorem theorem7_blockSensitivity_le_degree_sq {n : ℕ} (f : BooleanFunction n)
     rw [div_pow, lt_div_iff₀ (pow_pos hden m)] at hm
     linarith
 
-/-- **Problem 6 (Sensitivity Conjecture)**: For every Boolean function `f`, `bs(f) ≤ s(f)⁴`. -/
-theorem problem6_blockSensitivity_le_sensitivity_pow_four {n : ℕ} (f : BooleanFunction n) :
-    blockSensitivity f ≤ sensitivity f ^ 4 :=
-  (theorem7_blockSensitivity_le_degree_sq f).trans
-    ((Nat.pow_le_pow_left (degree_le_sensitivity_sq f) 2).trans_eq (by ring))
-
 private noncomputable def liftInput {n d : ℕ} (S : Finset (Fin n)) (c : BitString n)
     (e : Fin d ≃ S) (u : BitString d) : BitString n :=
   fun i => if hi : i ∈ S then u (e.symm ⟨i, hi⟩) else c i
@@ -921,6 +914,19 @@ theorem corollary20_blockSensitivity_le_sensitivityFor_sq {n : ℕ} (f : Boolean
   have h2 := Nat.pow_le_pow_left (corollary4_degree_le_sensitivityFor_mul f) 2
   rw [mul_pow] at h2
   exact h1.trans h2
+
+/-- **Problem 6 (Sensitivity Conjecture)**: For every Boolean function `f`, `bs(f) ≤ s(f)⁴`,
+derived from Theorem 7 (Tal) and Corollary 4
+(via `corollary20_blockSensitivity_le_sensitivityFor_sq`). -/
+theorem problem6_blockSensitivity_le_sensitivity_pow_four {n : ℕ} (f : BooleanFunction n) :
+    blockSensitivity f ≤ sensitivity f ^ 4 := by
+  have h := corollary20_blockSensitivity_le_sensitivityFor_sq f
+  have h0 := Nat.pow_le_pow_left (sensitivityFor_le_sensitivity f false) 2
+  have h1 := Nat.pow_le_pow_left (sensitivityFor_le_sensitivity f true) 2
+  calc blockSensitivity f
+      ≤ sensitivityFor f false ^ 2 * sensitivityFor f true ^ 2 := h
+    _ ≤ sensitivity f ^ 2 * sensitivity f ^ 2 := Nat.mul_le_mul h0 h1
+    _ = sensitivity f ^ 4 := by ring
 
 end Papers.lipics_mfcs_2020_62
 

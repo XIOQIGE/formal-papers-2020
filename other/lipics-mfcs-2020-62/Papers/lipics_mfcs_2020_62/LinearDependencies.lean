@@ -188,12 +188,14 @@ theorem mem_support {F : LinearRelation σ} {x : BitString n} :
 /-- On `oddVertices n`, `F.coeff x = F.oddCoeff x`. -/
 theorem coeff_of_mem_oddVertices (F : LinearRelation σ) {x : BitString n}
     (hx : x ∈ oddVertices n) : F.coeff x = F.oddCoeff x := by
-  simp [coeff, mem_oddVertices.mp hx]
+  change (if parity n x = true then F.oddCoeff x else -F.evenCoeff x) = F.oddCoeff x
+  simp [mem_oddVertices.mp hx]
 
 /-- On `evenVertices n`, `F.coeff x = -F.evenCoeff x`. -/
 theorem coeff_of_mem_evenVertices (F : LinearRelation σ) {x : BitString n}
     (hx : x ∈ evenVertices n) : F.coeff x = -F.evenCoeff x := by
-  simp [coeff, mem_evenVertices.mp hx]
+  change (if parity n x = true then F.oddCoeff x else -F.evenCoeff x) = -F.evenCoeff x
+  simp [mem_evenVertices.mp hx]
 
 /-- A vertex `x` has `x ∈ F.support ∩ oddVertices n` iff `F.oddCoeff x ≠ 0`. -/
 theorem mem_support_and_odd_iff (F : LinearRelation σ) {x : BitString n} :

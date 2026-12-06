@@ -784,14 +784,39 @@ theorem totalDegree_explicitPoly_bounds (F : Type*) [CommSemiring F] [Nontrivial
     nlinarith [sq_nonneg (Real.log (n : ℝ))]
 
 /-- **Theorem 1 (Explicit form).** For every field `F`, every `n ≥ theorem16Threshold`, every
-`r ≥ 1` with `r < n^{0.2}`, and every syntactically multi-`r`-ic depth-four circuit `C` over `F`
+`r < n^{0.2}`, and every syntactically multi-`r`-ic depth-four circuit `C` over `F`
 computing `explicitPoly F n`, `exp((1 / 1000) (log n)^2) ≤ C.size`. -/
 theorem theorem1_multiRic_depthFour_lowerBound_explicit {F : Type*} [Field F]
-    {n r : ℕ} (hn : theorem16Threshold ≤ n) (hr : 0 < r)
+    {n r : ℕ} (hn : theorem16Threshold ≤ n)
     (hr_lt : (r : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 5))
     (C : DepthFourCircuit F (XHatVar n (alphaParam n) (kParam n) (tParam n)))
     (hC_ric : C.IsMultiRic r) (hC_comp : C.Computes (explicitPoly F n)) :
     Real.exp ((1 / 1000 : ℝ) * (Real.log (n : ℝ)) ^ 2) ≤ (C.size : ℝ) := by
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · exfalso
+    have hbot : ∀ b : Fin C.botCount, C.botMonom b = 0 := fun b ↦ by
+      ext v
+      exact Nat.le_zero.mp (hC_ric.1 b v)
+    have hmid : ∀ j : Fin C.midCount,
+        C.midPoly j = MvPolynomial.C (∑ b : Fin C.botCount, C.midWeight j b) := fun j ↦ by
+      rw [DepthFourCircuit.midPoly_eq_sum]
+      simp [hbot, MvPolynomial.monomial_zero']
+    have htop : ∀ i : Fin C.topCount,
+        C.topPoly i = MvPolynomial.C (C.topCoeff i *
+          ∏ u : Fin (C.topFanin i), ∑ b : Fin C.botCount, C.midWeight (C.topInputs i u) b) :=
+      fun i ↦ by
+        rw [DepthFourCircuit.topPoly_eq_smul_prod]
+        simp [hmid, MvPolynomial.smul_eq_C_mul]
+    have heval : C.eval = MvPolynomial.C (∑ i : Fin C.topCount, C.topCoeff i *
+        ∏ u : Fin (C.topFanin i), ∑ b : Fin C.botCount, C.midWeight (C.topInputs i u) b) := by
+      rw [DepthFourCircuit.eval_eq_sum_topPoly]
+      simp [htop]
+    have hdeg0 : (explicitPoly F n).totalDegree = 0 := by
+      rw [← (DepthFourCircuit.computes_iff _ _).mp hC_comp, heval, MvPolynomial.totalDegree_C]
+    have hlog := log_ge_1000_of_ge_threshold hn
+    have hbd := (totalDegree_explicitPoly_bounds F hn).1
+    rw [hdeg0, Nat.cast_zero] at hbd
+    nlinarith
   obtain ⟨hlog, hn_big, hα_lo, _, hα_close, hk_lo, _, hμ_lo, hμ_hi,
     hN₀_lo, _, ht_pos, ht_hi⟩ := params_bounds hn
   let α := alphaParam n
@@ -964,7 +989,7 @@ theorem theorem1_multiRic_depthFour_lowerBound_explicit {F : Type*} [Field F]
 /-- **Theorem 1.** There exist universal constants `c₀ > 0` and `n₀` such that for every field `F`
 and every `n ≥ n₀`, the explicit multilinear polynomial `Q_n = explicitPoly F n` has at most `n^9`
 (`n^{O(1)}`) variables, total degree `Θ((log n)^2)`, and every syntactically multi-`r`-ic
-depth-four circuit over `F` with `1 ≤ r < n^{0.2}` computing `Q_n` has size at least
+depth-four circuit over `F` with `r < n^{0.2}` computing `Q_n` has size at least
 `exp(c₀ · (log n)^2)`. -/
 theorem theorem1_multiRic_depthFour_lowerBound :
     ∃ (c₀ : ℝ) (n₀ : ℕ), 0 < c₀ ∧
@@ -973,7 +998,7 @@ theorem theorem1_multiRic_depthFour_lowerBound :
         Fintype.card (XHatVar n (alphaParam n) (kParam n) (tParam n)) ≤ n ^ 9 ∧
         ((1 / 50 : ℝ) * (Real.log (n : ℝ)) ^ 2 ≤ ((explicitPoly F n).totalDegree : ℝ) ∧
           ((explicitPoly F n).totalDegree : ℝ) ≤ (1 / 25 : ℝ) * (Real.log (n : ℝ)) ^ 2) ∧
-        ∀ {r : ℕ}, 0 < r → (r : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 5) →
+        ∀ {r : ℕ}, (r : ℝ) < (n : ℝ) ^ ((1 : ℝ) / 5) →
           ∀ (C : DepthFourCircuit F (XHatVar n (alphaParam n) (kParam n) (tParam n))),
             C.IsMultiRic r → C.Computes (explicitPoly F n) →
             Real.exp (c₀ * (Real.log (n : ℝ)) ^ 2) ≤ (C.size : ℝ) := by
@@ -981,8 +1006,8 @@ theorem theorem1_multiRic_depthFour_lowerBound :
   intro F _ n hn
   refine ⟨isMultilinearPoly_explicitPoly F n, card_vars_explicitPoly_le hn,
     totalDegree_explicitPoly_bounds F hn, ?_⟩
-  intro r hr hr_lt C hC_ric hC_comp
-  exact theorem1_multiRic_depthFour_lowerBound_explicit hn hr hr_lt C hC_ric hC_comp
+  intro r hr_lt C hC_ric hC_comp
+  exact theorem1_multiRic_depthFour_lowerBound_explicit hn hr_lt C hC_ric hC_comp
 
 end Theorem1
 

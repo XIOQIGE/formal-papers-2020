@@ -15,7 +15,7 @@ public import Papers.lipics_mfcs_2020_62.Chakraborty
 public import Papers.lipics_mfcs_2020_62.FurtherDiscussion
 public import Papers.lipics_mfcs_2020_62.LinearDependencies
 public import Papers.lipics_mfcs_2020_62.SignedHypercube
-public import Papers.lipics_mfcs_2020_62.Zaslavsky
+import Papers.lipics_mfcs_2020_62.Zaslavsky
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -39,7 +39,8 @@ from Linear Dependencies* (LIPIcs MFCS 2020, `lipics-mfcs-2020-62`, DOI:
   `Theorem 8` (Gotsman–Linial), `Corollary 4` (`deg(f) ≤ s₀(f) * s₁(f)`), and `Corollary 20`.
 - `Papers.lipics_mfcs_2020_62.Chakraborty`: `Definition 21` (`f_{n,k}`), exact `6k - 2`
   formulas on `n = k²` (`k ≥ 8`), refutations of literal `Proposition 22` and `Proposition 23(1)`,
-  and unconditional `Proposition 23(2)` (`deg(f_{n,k}) ≥ √(n / k)`).
+  repaired `O(k)`, `O(n / k²)`, and `O(n / k)` upper bounds via `Corollary 4`, and unconditional
+  `Proposition 23(2)` (`deg(f_{n,k}) ≥ √(n / k)`).
 - `Papers.lipics_mfcs_2020_62.FurtherDiscussion`: weighted hypercubes (`Theorem 24`),
   tightness and `AND-of-ORs` witness (`Theorem 25`), minimal linear dependencies, and bases of
   `V⁺` (Section 6.3).

@@ -39,7 +39,7 @@ DOI: `10.4230/LIPIcs.MFCS.2020.62`).
 ## Main results
 
 - `Papers.lipics_mfcs_2020_62.theorem24_weighted_huang`: Theorem 24 (weighted hypercube).
-- `Papers.lipics_mfcs_2020_62.theorem25_regular_of_max_degree_le_sqrt`,
+- `Papers.lipics_mfcs_2020_62.theorem25_all_degrees_eq_of_max_le_sqrt`,
   `Papers.lipics_mfcs_2020_62.theorem25_regular_subgraph`: Theorem 25.
 - `Papers.lipics_mfcs_2020_62.andOfOrs_witness_tight`: AND-of-ORs tightness construction for
   `n = k²` (`k = 2`, 9 vertices in `H_4`, max degree `2`, `2`-regular dependency subgraph).
@@ -362,9 +362,89 @@ theorem weightedSubspace_finrank_eq {n : ℕ} (hn : 1 ≤ n) (σ : HypercubeSign
   omega
 
 /-- **Theorem 24 (Weighted Huang)**: Given nonzero coordinate weights `a : Fin n → ℝ` on `H_n`,
-any induced subgraph on at least `2 ^ (n - 1) + 1` vertices has a vertex `x ∈ S` whose incident
-edge weight-magnitudes sum to at least `√(∑ i, (a i)²)`. -/
+any induced subgraph on more than half of the vertices (`2 ^ n < 2 * #S`) has a vertex `x ∈ S`
+whose incident edge weight-magnitudes sum to at least `√(∑ i, (a i)²)`. -/
 theorem theorem24_weighted_huang {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, a i ≠ 0)
+    {S : Finset (BitString n)} (hS : 2 ^ n < 2 * #S) :
+    ∃ x ∈ S, √(∑ i : Fin n, a i ^ 2) ≤
+      ∑ y ∈ inducedNeighbors S x, |edgeWeight a x y| := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have hSne : S.Nonempty := card_pos.mp (by omega)
+    obtain ⟨x, hxS⟩ := hSne
+    refine ⟨x, hxS, ?_⟩
+    simp only [Finset.univ_eq_empty, sum_empty, Real.sqrt_zero]
+    exact sum_nonneg fun y _ => abs_nonneg _
+  · have hgt : 2 ^ (n - 1) < #S := by
+      have hpow := Nat.two_pow_pred_mul_two hn
+      omega
+    set σ := HypercubeSignature.canonicalSignature n
+    have hdim : Module.finrank ℝ (weightedSubspacePlus σ a) < Fintype.card S := by
+      rw [(weightedSubspace_finrank_eq hn σ ha).1, Fintype.card_coe]
+      exact hgt
+    have hnotli : ¬ LinearIndependent ℝ (fun x : S =>
+        (⟨weightedVecPlus σ a x.1, Submodule.subset_span ⟨x.1, rfl⟩⟩ :
+          weightedSubspacePlus σ a)) := fun hli => not_lt_of_ge hli.fintype_card_le_finrank hdim
+    rw [Fintype.linearIndependent_iff] at hnotli
+    push Not at hnotli
+    obtain ⟨g, hgs, ⟨x₀, hx₀S⟩, hgx₀⟩ := hnotli
+    let c : BitString n → ℝ := fun x => if hx : x ∈ S then g ⟨x, hx⟩ else 0
+    have hdep : ∑ x ∈ S, c x • weightedVecPlus σ a x = 0 := by
+      have hsub : (∑ x : S, g x • weightedVecPlus σ a x.1) = 0 := by
+        have := congrArg Subtype.val hgs
+        simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero] using
+          this
+      rw [← hsub, ← Finset.sum_attach S]
+      refine sum_congr rfl fun x _ => ?_
+      simp [c, x.2]
+    have hSne : S.Nonempty := ⟨x₀, hx₀S⟩
+    obtain ⟨j, hjS, hjmax⟩ := exists_max_image S (fun x => |c x|) hSne
+    have hjpos : 0 < |c j| := by
+      have hcx₀ : c x₀ ≠ 0 := by simpa [c, hx₀S] using hgx₀
+      exact lt_of_lt_of_le (abs_pos.mpr hcx₀) (hjmax x₀ hx₀S)
+    have hrow := congrFun hdep j
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hrow
+    rw [← add_sum_erase _ _ hjS, weightedVecPlus_self] at hrow
+    have hsum_eq : -(c j * weightNorm a) = ∑ x ∈ S.erase j, c x * weightedVecPlus σ a x j := by
+      linarith
+    have hsum_nbr : ∑ x ∈ S.erase j, c x * weightedVecPlus σ a x j =
+        ∑ x ∈ inducedNeighbors S j, c x * (σ.sign x j * edgeWeight a x j) := by
+      rw [← sum_filter_of_ne (p := fun x => (hypercubeGraph n).Adj j x)]
+      · refine sum_congr ?_ fun x hx => ?_
+        · ext x
+          simp only [mem_filter, mem_erase, mem_inducedNeighbors]
+          exact ⟨fun ⟨⟨_, hxS⟩, hadj⟩ => ⟨hxS, hadj⟩,
+            fun ⟨hxS, hadj⟩ => ⟨⟨hadj.ne.symm, hxS⟩, hadj⟩⟩
+        · rw [weightedVecPlus_ne σ a (mem_inducedNeighbors.mp hx).2.ne.symm]
+      · intro x hx hnz
+        have hxne : x ≠ j := (mem_erase.mp hx).1
+        by_contra hnot
+        apply hnz
+        rw [weightedVecPlus_eq_zero_of_ne_of_not_adj σ a hxne (fun h => hnot h.symm), mul_zero]
+    have hineq : weightNorm a * |c j| ≤
+        (∑ y ∈ inducedNeighbors S j, |edgeWeight a j y|) * |c j| := by
+      calc weightNorm a * |c j|
+          = |-(c j * weightNorm a)| := by
+            have hw_nonneg : 0 ≤ weightNorm a := by unfold weightNorm; exact Real.sqrt_nonneg _
+            rw [abs_neg, abs_mul, abs_of_nonneg hw_nonneg, mul_comm]
+        _ = |∑ x ∈ inducedNeighbors S j, c x * (σ.sign x j * edgeWeight a x j)| := by
+            rw [hsum_eq, hsum_nbr]
+        _ ≤ ∑ x ∈ inducedNeighbors S j, |c x * (σ.sign x j * edgeWeight a x j)| :=
+            abs_sum_le_sum_abs _ _
+        _ = ∑ x ∈ inducedNeighbors S j, |c x| * |edgeWeight a j x| := by
+            refine sum_congr rfl fun x hx => ?_
+            rw [abs_mul, abs_mul, σ.abs_sign_eq_one (mem_inducedNeighbors.mp hx).2.symm,
+              one_mul, edgeWeight_symm a j x]
+        _ ≤ ∑ x ∈ inducedNeighbors S j, |c j| * |edgeWeight a j x| :=
+            sum_le_sum fun x hx =>
+              mul_le_mul_of_nonneg_right (hjmax x (mem_inducedNeighbors.mp hx).1) (abs_nonneg _)
+        _ = (∑ y ∈ inducedNeighbors S j, |edgeWeight a j y|) * |c j| := by
+            rw [← Finset.mul_sum, mul_comm]
+    exact ⟨j, hjS, le_of_mul_le_mul_right hineq hjpos⟩
+
+/-- **Theorem 24 (Weighted Huang, `2 ^ (n - 1) + 1` form)**: Any induced subgraph of `H_n` on at
+least `2 ^ (n - 1) + 1` vertices has a vertex `x ∈ S` whose incident edge weight-magnitudes sum
+to at least `√(∑ i, (a i)²)`. -/
+theorem theorem24_weighted_huang_ge_add_one {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, a i ≠ 0)
     {S : Finset (BitString n)} (hS : 2 ^ (n - 1) + 1 ≤ #S) :
     ∃ x ∈ S, √(∑ i : Fin n, a i ^ 2) ≤
       ∑ y ∈ inducedNeighbors S x, |edgeWeight a x y| := by
@@ -375,74 +455,29 @@ theorem theorem24_weighted_huang {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, a i 
     have hle : #S ≤ 1 := by
       simpa [Fintype.card_fun, Fintype.card_bool] using card_le_univ S
     omega
-  set σ := HypercubeSignature.canonicalSignature n
-  have hdim : Module.finrank ℝ (weightedSubspacePlus σ a) < Fintype.card S := by
-    rw [(weightedSubspace_finrank_eq hn σ ha).1, Fintype.card_coe]
-    omega
-  have hnotli : ¬ LinearIndependent ℝ (fun x : S =>
-      (⟨weightedVecPlus σ a x.1, Submodule.subset_span ⟨x.1, rfl⟩⟩ :
-        weightedSubspacePlus σ a)) := fun hli => not_lt_of_ge hli.fintype_card_le_finrank hdim
-  rw [Fintype.linearIndependent_iff] at hnotli
-  push Not at hnotli
-  obtain ⟨g, hgs, ⟨x₀, hx₀S⟩, hgx₀⟩ := hnotli
-  let c : BitString n → ℝ := fun x => if hx : x ∈ S then g ⟨x, hx⟩ else 0
-  have hdep : ∑ x ∈ S, c x • weightedVecPlus σ a x = 0 := by
-    have hsub : (∑ x : S, g x • weightedVecPlus σ a x.1) = 0 := by
-      have := congrArg Subtype.val hgs
-      simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower, ZeroMemClass.coe_zero] using this
-    rw [← hsub, ← Finset.sum_attach S]
-    refine sum_congr rfl fun x _ => ?_
-    simp [c, x.2]
-  have hSne : S.Nonempty := ⟨x₀, hx₀S⟩
-  obtain ⟨j, hjS, hjmax⟩ := exists_max_image S (fun x => |c x|) hSne
-  have hjpos : 0 < |c j| := by
-    have hcx₀ : c x₀ ≠ 0 := by simpa [c, hx₀S] using hgx₀
-    exact lt_of_lt_of_le (abs_pos.mpr hcx₀) (hjmax x₀ hx₀S)
-  have hrow := congrFun hdep j
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hrow
-  rw [← add_sum_erase _ _ hjS, weightedVecPlus_self] at hrow
-  have hsum_eq : -(c j * weightNorm a) = ∑ x ∈ S.erase j, c x * weightedVecPlus σ a x j := by
-    linarith
-  have hsum_nbr : ∑ x ∈ S.erase j, c x * weightedVecPlus σ a x j =
-      ∑ x ∈ inducedNeighbors S j, c x * (σ.sign x j * edgeWeight a x j) := by
-    rw [← sum_filter_of_ne (p := fun x => (hypercubeGraph n).Adj j x)]
-    · refine sum_congr ?_ fun x hx => ?_
-      · ext x
-        simp only [mem_filter, mem_erase, mem_inducedNeighbors]
-        exact ⟨fun ⟨⟨_, hxS⟩, hadj⟩ => ⟨hxS, hadj⟩,
-          fun ⟨hxS, hadj⟩ => ⟨⟨hadj.ne.symm, hxS⟩, hadj⟩⟩
-      · rw [weightedVecPlus_ne σ a (mem_inducedNeighbors.mp hx).2.ne.symm]
-    · intro x hx hnz
-      have hxne : x ≠ j := (mem_erase.mp hx).1
-      by_contra hnot
-      apply hnz
-      rw [weightedVecPlus_eq_zero_of_ne_of_not_adj σ a hxne (fun h => hnot h.symm), mul_zero]
-  have hineq : weightNorm a * |c j| ≤ (∑ y ∈ inducedNeighbors S j, |edgeWeight a j y|) * |c j| := by
-    calc weightNorm a * |c j|
-        = |-(c j * weightNorm a)| := by
-          have hw_nonneg : 0 ≤ weightNorm a := by unfold weightNorm; exact Real.sqrt_nonneg _
-          rw [abs_neg, abs_mul, abs_of_nonneg hw_nonneg, mul_comm]
-      _ = |∑ x ∈ inducedNeighbors S j, c x * (σ.sign x j * edgeWeight a x j)| := by
-          rw [hsum_eq, hsum_nbr]
-      _ ≤ ∑ x ∈ inducedNeighbors S j, |c x * (σ.sign x j * edgeWeight a x j)| :=
-          abs_sum_le_sum_abs _ _
-      _ = ∑ x ∈ inducedNeighbors S j, |c x| * |edgeWeight a j x| := by
-          refine sum_congr rfl fun x hx => ?_
-          rw [abs_mul, abs_mul, σ.abs_sign_eq_one (mem_inducedNeighbors.mp hx).2.symm,
-            one_mul, edgeWeight_symm a j x]
-      _ ≤ ∑ x ∈ inducedNeighbors S j, |c j| * |edgeWeight a j x| :=
-          sum_le_sum fun x hx =>
-            mul_le_mul_of_nonneg_right (hjmax x (mem_inducedNeighbors.mp hx).1) (abs_nonneg _)
-      _ = (∑ y ∈ inducedNeighbors S j, |edgeWeight a j y|) * |c j| := by
-          rw [← Finset.mul_sum, mul_comm]
-  exact ⟨j, hjS, le_of_mul_le_mul_right hineq hjpos⟩
+  apply theorem24_weighted_huang ha
+  have hpow := Nat.two_pow_pred_mul_two hn
+  omega
 
-/-- **Theorem 24 (Positive weights)**: When all coordinate weights `a i` are positive, the sum
-of weights of incident edges at `x ∈ S` is at least `√(∑ i, (a i)²)`. -/
+/-- **Theorem 24 (Positive weights)**: When all coordinate weights `a i` are positive and
+`2 ^ n < 2 * #S`, the sum of weights of incident edges at `x ∈ S` is at least
+`√(∑ i, (a i)²)`. -/
 theorem theorem24_weighted_huang_pos {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 < a i)
-    {S : Finset (BitString n)} (hS : 2 ^ (n - 1) + 1 ≤ #S) :
+    {S : Finset (BitString n)} (hS : 2 ^ n < 2 * #S) :
     ∃ x ∈ S, √(∑ i : Fin n, a i ^ 2) ≤ ∑ y ∈ inducedNeighbors S x, edgeWeight a x y := by
   obtain ⟨x, hxS, hle⟩ := theorem24_weighted_huang (fun i => (ha i).ne') hS
+  refine ⟨x, hxS, hle.trans_eq (sum_congr rfl fun y hy => abs_of_nonneg ?_)⟩
+  obtain ⟨i, rfl⟩ := adj_iff_exists_flipBit.mp (mem_inducedNeighbors.mp hy).2
+  rw [edgeWeight_flipBit]
+  exact (ha i).le
+
+/-- **Theorem 24 (Positive weights, `2 ^ (n - 1) + 1` form)**: When all coordinate weights `a i`
+are positive and `2 ^ (n - 1) + 1 ≤ #S`, the sum of weights of incident edges at `x ∈ S` is at
+least `√(∑ i, (a i)²)`. -/
+theorem theorem24_weighted_huang_pos_ge_add_one {n : ℕ} {a : Fin n → ℝ} (ha : ∀ i, 0 < a i)
+    {S : Finset (BitString n)} (hS : 2 ^ (n - 1) + 1 ≤ #S) :
+    ∃ x ∈ S, √(∑ i : Fin n, a i ^ 2) ≤ ∑ y ∈ inducedNeighbors S x, edgeWeight a x y := by
+  obtain ⟨x, hxS, hle⟩ := theorem24_weighted_huang_ge_add_one (fun i => (ha i).ne') hS
   refine ⟨x, hxS, hle.trans_eq (sum_congr rfl fun y hy => abs_of_nonneg ?_)⟩
   obtain ⟨i, rfl⟩ := adj_iff_exists_flipBit.mp (mem_inducedNeighbors.mp hy).2
   rw [edgeWeight_flipBit]

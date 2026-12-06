@@ -53,6 +53,14 @@ DOI: `10.4230/LIPIcs.MFCS.2020.62`).
 - `Papers.lipics_mfcs_2020_62.proposition23_part2` and
   `Papers.lipics_mfcs_2020_62.proposition23_part2_sqrt`: unconditional Proposition 23(2)
   (`deg(f_{n,k}) ≥ √(n / k)`).
+- `Papers.lipics_mfcs_2020_62.sensitivityFor_true_chakrabortyFn_le`,
+  `Papers.lipics_mfcs_2020_62.sensitivityFor_true_chakrabortyFn_eq`,
+  `Papers.lipics_mfcs_2020_62.sensitivityFor_false_chakrabortyFn_le`,
+  `Papers.lipics_mfcs_2020_62.sensitivityFor_false_chakrabortyFn_real_le`,
+  `Papers.lipics_mfcs_2020_62.proposition23_part1_repaired`,
+  `Papers.lipics_mfcs_2020_62.proposition23_part1_repaired_real`: repaired asymptotic upper
+  bounds `s₁ = 6k - 2 = O(k)`, `s₀ ≤ 3n / k² = O(n / k²)`, and `deg ≤ 18n / k = O(n / k)`
+  via Corollary 4.
 -/
 
 public section
@@ -865,6 +873,510 @@ theorem proposition23_part2 {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
 theorem proposition23_part2_sqrt {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
     √((n : ℝ) / (k : ℝ)) ≤ (degree (chakrabortyFn n k) : ℝ) :=
   Real.sqrt_le_iff.mpr ⟨Nat.cast_nonneg _, proposition23_part2 hk hn⟩
+
+/-! ### Repaired asymptotic upper bounds (`s₁ = O(k)`, `s₀ = O(n / k²)`, `deg = O(n / k)`) -/
+
+/-- **Repaired Proposition 22(1) upper bound for `s₁`**: For all `k ≥ 8` and `n ≥ k²`,
+every `1`-input has at most `6 * k - 2` sensitive coordinates, so `s₁(f_{n, k}) ≤ 6 * k - 2`. -/
+theorem sensitivityFor_true_chakrabortyFn_le {n k : ℕ} (hk : 8 ≤ k) (_hn : k * k ≤ n) :
+    sensitivityFor (chakrabortyFn n k) true ≤ 6 * k - 2 := by
+  rw [sensitivityFor]
+  refine Finset.sup_le fun x hx => ?_
+  have hx_true : chakrabortyFn n k x = true := (mem_filter.mp hx).2
+  obtain ⟨s, hs, haux⟩ := (chakrabortyFn_eq_true_iff x).mp hx_true
+  have haux' := (chakrabortyAuxFn_eq_true_iff hk _).mp haux
+  let C : Finset (Fin (k * k)) :=
+    univ.filter fun p => isChakrabortyConstraint k p = true
+  let shift : Fin (k * k) ↪ Fin n :=
+    ⟨fun p => ⟨s + p.1, by omega⟩, fun p q h => Fin.ext (by
+      have hv : s + p.1 = s + q.1 := congrArg Fin.val h
+      omega)⟩
+  have hsub : sensitiveCoords (chakrabortyFn n k) x ⊆ C.map shift := by
+    intro i hi
+    have hisens : IsSensitiveCoord (chakrabortyFn n k) x i := mem_sensitiveCoords.mp hi
+    by_contra hnot
+    have hagree : ∀ p : Fin (k * k), isChakrabortyConstraint k p = true →
+        (Function.update x i (!x i)) ⟨s + p.1, by omega⟩ = chakrabortyTarget k p := by
+      intro p hp
+      have hne : (⟨s + p.1, by omega⟩ : Fin n) ≠ i := by
+        intro heq
+        apply hnot
+        exact mem_map.mpr ⟨p, mem_filter.mpr ⟨mem_univ _, hp⟩, heq⟩
+      rw [Function.update_of_ne hne]
+      exact haux' p hp
+    have htrue' : chakrabortyFn n k (Function.update x i (!x i)) = true :=
+      (chakrabortyFn_eq_true_iff _).mpr ⟨s, hs, (chakrabortyAuxFn_eq_true_iff hk _).mpr hagree⟩
+    change chakrabortyFn n k (Function.update x i (!x i)) ≠ chakrabortyFn n k x at hisens
+    rw [hx_true, htrue'] at hisens
+    exact hisens rfl
+  calc sensitivityAt (chakrabortyFn n k) x
+      = #(sensitiveCoords (chakrabortyFn n k) x) := rfl
+    _ ≤ #(C.map shift) := card_le_card hsub
+    _ = #C := card_map shift
+    _ = 6 * k - 2 := card_filter_isChakrabortyConstraint hk
+
+/-- **Repaired Proposition 22(1) exact `s₁`**: For all `k ≥ 8` and `n ≥ k²`,
+`s₁(f_{n, k}) = 6 * k - 2` (in particular `s₁(f_{n, k}) = O(k)`). -/
+theorem sensitivityFor_true_chakrabortyFn_eq {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
+    sensitivityFor (chakrabortyFn n k) true = 6 * k - 2 :=
+  le_antisymm (sensitivityFor_true_chakrabortyFn_le hk hn)
+    (sensitivityFor_true_chakrabortyFn_ge hk hn)
+
+private def IsNearAccepting (n k : ℕ) (x : BitString n) (s : ℕ) : Prop :=
+  ∃ hs : s + k * k ≤ n, ∃ p : Fin (k * k),
+    isChakrabortyConstraint k p = true ∧
+    x ⟨s + p.1, by omega⟩ ≠ chakrabortyTarget k p ∧
+    ∀ q : Fin (k * k), isChakrabortyConstraint k q = true → q ≠ p →
+      x ⟨s + q.1, by omega⟩ = chakrabortyTarget k q
+
+private theorem nearAccepting_pigeonhole {n k : ℕ} (x : BitString n) {s₁ s₂ : ℕ}
+    (h1 : IsNearAccepting n k x s₁) (h2 : IsNearAccepting n k x s₂)
+    (M : Finset ℕ)
+    (hM : ∀ m ∈ M, ∃ (h1m : s₁ ≤ m ∧ m < s₁ + k * k) (h2m : s₂ ≤ m ∧ m < s₂ + k * k),
+      isChakrabortyConstraint k ⟨m - s₁, by omega⟩ = true ∧
+      isChakrabortyConstraint k ⟨m - s₂, by omega⟩ = true ∧
+      chakrabortyTarget k ⟨m - s₁, by omega⟩ ≠ chakrabortyTarget k ⟨m - s₂, by omega⟩) :
+    #M ≤ 2 := by
+  obtain ⟨hs1, p₁, _, _, hp1_uniq⟩ := h1
+  obtain ⟨hs2, p₂, _, _, hp2_uniq⟩ := h2
+  have hsub : M ⊆ ({s₁ + p₁.1, s₂ + p₂.1} : Finset ℕ) := by
+    intro m hm
+    obtain ⟨h1m, h2m, hc1, hc2, hne⟩ := hM m hm
+    by_cases heq1 : m = s₁ + p₁.1
+    · simp [heq1]
+    · have hq1ne : (⟨m - s₁, by omega⟩ : Fin (k * k)) ≠ p₁ := by
+        intro h
+        apply heq1
+        have hv : m - s₁ = p₁.1 := congrArg Fin.val h
+        omega
+      have hx1 := hp1_uniq ⟨m - s₁, by omega⟩ hc1 hq1ne
+      have hidx1 : (⟨s₁ + (m - s₁), by omega⟩ : Fin n) = ⟨m, by omega⟩ := by
+        ext; dsimp; omega
+      rw [hidx1] at hx1
+      have heq2 : m = s₂ + p₂.1 := by
+        by_contra hne2
+        have hq2ne : (⟨m - s₂, by omega⟩ : Fin (k * k)) ≠ p₂ := by
+          intro h
+          apply hne2
+          have hv : m - s₂ = p₂.1 := congrArg Fin.val h
+          omega
+        have hx2 := hp2_uniq ⟨m - s₂, by omega⟩ hc2 hq2ne
+        have hidx2 : (⟨s₂ + (m - s₂), by omega⟩ : Fin n) = ⟨m, by omega⟩ := by
+          ext; dsimp; omega
+        rw [hidx2] at hx2
+        exact hne (hx1.symm.trans hx2)
+      simp [heq2]
+  exact (card_le_card hsub).trans card_le_two
+
+private theorem isConstraint_of_lt_k {k : ℕ} (hk : 8 ≤ k) (p : Fin (k * k)) (hp : p.1 < k) :
+    isChakrabortyConstraint k p = true := by
+  simp [isChakrabortyConstraint, hk, hp]
+
+private theorem isConstraint_of_mod_lt_five {k : ℕ} (hk : 8 ≤ k) (p : Fin (k * k))
+    (hp_ge : k ≤ p.1) (hp_mod : p.1 % k < 5) :
+    isChakrabortyConstraint k p = true := by
+  simp [isChakrabortyConstraint, hk, hp_ge, hp_mod]
+
+private theorem target_true_of_lt_two {k : ℕ} (p : Fin (k * k)) (hp : p.1 < 2) :
+    chakrabortyTarget k p = true := by
+  simp [chakrabortyTarget]; omega
+
+private theorem target_true_of_ge_k {k : ℕ} (p : Fin (k * k)) (hp : k ≤ p.1) :
+    chakrabortyTarget k p = true := by
+  simp [chakrabortyTarget]; omega
+
+private theorem target_false_of_two_le_lt_k {k : ℕ} (p : Fin (k * k))
+    (hp1 : 2 ≤ p.1) (hp2 : p.1 < k) :
+    chakrabortyTarget k p = false := by
+  simp [chakrabortyTarget, hp1, hp2]
+
+private theorem nearAccepting_gap {n k : ℕ} (hk : 8 ≤ k) (x : BitString n) {s₁ s₂ : ℕ}
+    (h1 : IsNearAccepting n k x s₁) (h2 : IsNearAccepting n k x s₂)
+    (hlt : s₁ < s₂) (hle : s₂ - s₁ ≤ k * k - k) :
+    s₂ = s₁ + 1 := by
+  by_contra hne1
+  have hd2 : 2 ≤ s₂ - s₁ := by omega
+  have hkk_ge : 8 * k ≤ k * k := by nlinarith [hk]
+  by_cases hsmall : s₂ - s₁ ≤ k - 3
+  · let M : Finset ℕ := {s₂, s₂ + 1, s₁ + k, s₁ + k + 1}
+    have hMcard : #M = 4 := by
+      dsimp [M]
+      rw [card_insert_of_notMem, card_insert_of_notMem, card_insert_of_notMem, card_singleton]
+      · simp
+      · simp; omega
+      · simp; omega
+    have hM_le := nearAccepting_pigeonhole x h1 h2 M fun m hm => by
+      simp only [M, mem_insert, mem_singleton] at hm
+      rcases hm with rfl | rfl | rfl | rfl
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_lt_k hk _ (by dsimp; omega),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega),
+          target_true_of_lt_two _ (by dsimp; omega)]
+        simp
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_lt_k hk _ (by dsimp; omega),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega),
+          target_true_of_lt_two _ (by dsimp; omega)]
+        simp
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_mod_lt_five hk _ (by dsimp; omega) (by
+            dsimp; rw [Nat.add_sub_cancel_left, Nat.mod_self]; omega),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_true_of_ge_k _ (by dsimp; omega),
+          target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega)]
+        simp
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_mod_lt_five hk _ (by dsimp; omega) (by
+            dsimp
+            rw [show s₁ + k + 1 - s₁ = k + 1 by omega, Nat.add_mod_left,
+              Nat.mod_eq_of_lt (by omega)]
+            omega),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_true_of_ge_k _ (by dsimp; omega),
+          target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega)]
+        simp
+    omega
+  · have hge : k - 2 ≤ s₂ - s₁ := by omega
+    let a : ℕ := s₂ - s₁ + 2
+    have ha_ge : k ≤ a := by dsimp [a]; omega
+    have ha_top : a + (k - 3) ≤ k * k - 1 := by dsimp [a]; omega
+    have hk_pos : 0 < k := by omega
+    have hex_three : ∃ q₁ q₂ q₃ : ℕ, q₁ < q₂ ∧ q₂ < q₃ ∧
+        a ≤ q₁ ∧ q₃ ≤ a + (k - 3) ∧ q₁ % k < 5 ∧ q₂ % k < 5 ∧ q₃ % k < 5 := by
+      let q₀ := a / k
+      let r₀ := a % k
+      have hdiv : q₀ * k + r₀ = a := by rw [mul_comm]; exact Nat.div_add_mod a k
+      have hr₀_lt : r₀ < k := Nat.mod_lt a hk_pos
+      have hq₀_lt : q₀ < k := by
+        by_contra hnot
+        have h1 : k * k ≤ q₀ * k := Nat.mul_le_mul_right k (by omega)
+        omega
+      have hq0k_le : q₀ * k ≤ a := by omega
+      by_cases hr2 : r₀ ≤ 2
+      · refine ⟨a, a + 1, a + 2, by omega, by omega, le_rfl, by omega, ?_, ?_, ?_⟩
+        · change r₀ < 5; omega
+        · have hmod1 : (a + 1) % k = r₀ + 1 := by
+            rw [← hdiv, add_assoc, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+          omega
+        · have hmod2 : (a + 2) % k = r₀ + 2 := by
+            rw [← hdiv, add_assoc, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+          omega
+      · have hq₀1_lt : q₀ + 1 < k := by
+          by_contra hnot
+          have hqeq : q₀ = k - 1 := by omega
+          have hqmul : q₀ * k + k = k * k := by
+            rw [hqeq]; zify [show 1 ≤ k by omega]; ring
+          omega
+        have hq1_mul : (q₀ + 1) * k = q₀ * k + k := by ring
+        by_cases hr3 : r₀ = 3
+        · refine ⟨a, a + 1, (q₀ + 1) * k, by omega, by omega, le_rfl, by omega, ?_, ?_, ?_⟩
+          · change r₀ < 5; omega
+          · have hmod1 : (a + 1) % k = 4 := by
+              rw [← hdiv, hr3, add_assoc, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            omega
+          · rw [Nat.mul_mod_left]; omega
+        · by_cases hr4 : r₀ = 4
+          · refine ⟨a, (q₀ + 1) * k, (q₀ + 1) * k + 1, by omega, by omega, le_rfl, by omega,
+              ?_, ?_, ?_⟩
+            · change r₀ < 5; omega
+            · rw [Nat.mul_mod_left]; omega
+            · rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
+          · have hr5 : 5 ≤ r₀ := by omega
+            refine ⟨(q₀ + 1) * k, (q₀ + 1) * k + 1, (q₀ + 1) * k + 2,
+              by omega, by omega, by omega, by omega, ?_, ?_, ?_⟩
+            · rw [Nat.mul_mod_left]; omega
+            · rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
+            · rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
+    obtain ⟨q₁, q₂, q₃, h12, h23, hq1_ge, hq3_le, hm1, hm2, hm3⟩ := hex_three
+    let M : Finset ℕ := {s₁ + q₁, s₁ + q₂, s₁ + q₃}
+    have hMcard : #M = 3 := by
+      dsimp [M]
+      rw [card_insert_of_notMem, card_insert_of_notMem, card_singleton]
+      all_goals (simp; omega)
+    have hM_le := nearAccepting_pigeonhole x h1 h2 M fun m hm => by
+      simp only [M, mem_insert, mem_singleton] at hm
+      rcases hm with rfl | rfl | rfl
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_mod_lt_five hk _ (by dsimp; omega) (by
+            dsimp; rw [Nat.add_sub_cancel_left]; exact hm1),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_true_of_ge_k _ (by dsimp; omega),
+          target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega)]
+        simp
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_mod_lt_five hk _ (by dsimp; omega) (by
+            dsimp; rw [Nat.add_sub_cancel_left]; exact hm2),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_true_of_ge_k _ (by dsimp; omega),
+          target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega)]
+        simp
+      · refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩,
+          isConstraint_of_mod_lt_five hk _ (by dsimp; omega) (by
+            dsimp; rw [Nat.add_sub_cancel_left]; exact hm3),
+          isConstraint_of_lt_k hk _ (by dsimp; omega), ?_⟩
+        rw [target_true_of_ge_k _ (by dsimp; omega),
+          target_false_of_two_le_lt_k _ (by dsimp; omega) (by dsimp; omega)]
+        simp
+    omega
+
+private theorem card_nearAccepting_window_le {n k : ℕ} (hk : 8 ≤ k) (x : BitString n)
+    [DecidablePred (IsNearAccepting n k x)] (B : ℕ) :
+    #{s ∈ Ico B (B + (k * k - k + 1)) | IsNearAccepting n k x s} ≤ 2 := by
+  set S := (Ico B (B + (k * k - k + 1))).filter (fun s => IsNearAccepting n k x s)
+  by_contra hgt
+  have h3 : 3 ≤ #S := by omega
+  have hSne : S.Nonempty := card_pos.mp (by omega)
+  let s₁ := S.min' hSne
+  let s₃ := S.max' hSne
+  have hs1_mem : s₁ ∈ S := min'_mem S hSne
+  have hs3_mem : s₃ ∈ S := max'_mem S hSne
+  have hrem_ne : ((S.erase s₁).erase s₃).Nonempty := by
+    rw [← card_pos]
+    have hc1 : #(S.erase s₁) = #S - 1 := card_erase_of_mem hs1_mem
+    have hs3_er : s₃ ∈ S.erase s₁ := mem_erase.mpr ⟨by
+      intro heq
+      have hcard1 : #S ≤ 1 := by
+        rw [Finset.card_le_one]
+        intro a ha b hb
+        have h1 : s₁ ≤ a := min'_le S a ha
+        have h2 : a ≤ s₃ := le_max' S a ha
+        have h3' : s₁ ≤ b := min'_le S b hb
+        have h4' : b ≤ s₃ := le_max' S b hb
+        omega
+      omega, hs3_mem⟩
+    have hc2 : #((S.erase s₁).erase s₃) = #(S.erase s₁) - 1 := card_erase_of_mem hs3_er
+    omega
+  obtain ⟨s₂, hs2_er⟩ := hrem_ne
+  have hs2_ne3 : s₂ ≠ s₃ := (mem_erase.mp hs2_er).1
+  have hs2_ne1 : s₂ ≠ s₁ := (mem_erase.mp (mem_erase.mp hs2_er).2).1
+  have hs2_mem : s₂ ∈ S := (mem_erase.mp (mem_erase.mp hs2_er).2).2
+  have hs12 : s₁ < s₂ := lt_of_le_of_ne (min'_le S s₂ hs2_mem) hs2_ne1.symm
+  have hs23 : s₂ < s₃ := lt_of_le_of_ne (le_max' S s₂ hs2_mem) hs2_ne3
+  have hs1_Ico := (mem_filter.mp hs1_mem).1
+  have hs3_Ico := (mem_filter.mp hs3_mem).1
+  rw [mem_Ico] at hs1_Ico hs3_Ico
+  have h1 := (mem_filter.mp hs1_mem).2
+  have h2 := (mem_filter.mp hs2_mem).2
+  have h3' := (mem_filter.mp hs3_mem).2
+  have hgap12 := nearAccepting_gap hk x h1 h2 hs12 (by omega)
+  have hgap23 := nearAccepting_gap hk x h2 h3' hs23 (by omega)
+  have hkk_ge : 8 * k ≤ k * k := by nlinarith [hk]
+  have hgap13 := nearAccepting_gap hk x h1 h3' (hs12.trans hs23) (by omega)
+  omega
+
+/-- **Repaired Proposition 22(1) upper bound for `s₀`**: For all `k ≥ 8` and `n ≥ k²`,
+`k² * s₀(f_{n, k}) ≤ 3 * n` (so `s₀(f_{n, k}) = O(n / k²)`). -/
+theorem sensitivityFor_false_chakrabortyFn_le {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
+    k * k * sensitivityFor (chakrabortyFn n k) false ≤ 3 * n := by
+  classical
+  rw [sensitivityFor]
+  have hsup_le : ∀ x ∈ univ.filter (fun x => chakrabortyFn n k x = false),
+      k * k * sensitivityAt (chakrabortyFn n k) x ≤ 3 * n := by
+    intro x hx
+    have hx_false : chakrabortyFn n k x = false := (mem_filter.mp hx).2
+    have hex_near : ∀ i ∈ sensitiveCoords (chakrabortyFn n k) x,
+        ∃ s : ℕ, IsNearAccepting n k x s ∧ s ≤ i.1 ∧ i.1 < s + k * k ∧
+          ∃ hlt : i.1 - s < k * k,
+            isChakrabortyConstraint k ⟨i.1 - s, hlt⟩ = true ∧
+            x i ≠ chakrabortyTarget k ⟨i.1 - s, hlt⟩ := by
+      intro i hi
+      have hisens : IsSensitiveCoord (chakrabortyFn n k) x i := mem_sensitiveCoords.mp hi
+      change chakrabortyFn n k (Function.update x i (!x i)) ≠ chakrabortyFn n k x at hisens
+      rw [hx_false, ne_eq, Bool.not_eq_false] at hisens
+      obtain ⟨s, hs, haux⟩ := (chakrabortyFn_eq_true_iff _).mp hisens
+      have haux' := (chakrabortyAuxFn_eq_true_iff hk _).mp haux
+      have hex_p : ∃ p : Fin (k * k), isChakrabortyConstraint k p = true ∧
+          x ⟨s + p.1, by omega⟩ ≠ chakrabortyTarget k p := by
+        by_contra hnone
+        push Not at hnone
+        have htrue_x : chakrabortyFn n k x = true :=
+          (chakrabortyFn_eq_true_iff x).mpr ⟨s, hs, (chakrabortyAuxFn_eq_true_iff hk _).mpr hnone⟩
+        rw [htrue_x] at hx_false
+        simp at hx_false
+      obtain ⟨p, hpC, hpne⟩ := hex_p
+      have hip : i = ⟨s + p.1, by omega⟩ := by
+        by_contra hne
+        have hagree := haux' p hpC
+        rw [Function.update_of_ne (Ne.symm hne)] at hagree
+        exact hpne hagree
+      have hi_val : i.1 = s + p.1 := congrArg Fin.val hip
+      have hp_lt := p.isLt
+      have hlt_sub : i.1 - s < k * k := by omega
+      have hp_eq_sub : (⟨i.1 - s, hlt_sub⟩ : Fin (k * k)) = p := by ext; simp [hi_val]
+      refine ⟨s, ⟨hs, p, hpC, hpne, fun q hq hqp => ?_⟩, by omega, by omega, hlt_sub, ?_, ?_⟩
+      · have hagree := haux' q hq
+        have hne_i : (⟨s + q.1, by omega⟩ : Fin n) ≠ i := by
+          intro h
+          apply hqp
+          ext
+          have hv : s + q.1 = i.1 := congrArg Fin.val h
+          omega
+        rwa [Function.update_of_ne hne_i] at hagree
+      · rw [hp_eq_sub]; exact hpC
+      · rw [hp_eq_sub]
+        have hidx : (⟨s + p.1, by omega⟩ : Fin n) = i := hip.symm
+        rwa [← hidx]
+    let startOf (i : Fin n) : ℕ :=
+      if hi : i ∈ sensitiveCoords (chakrabortyFn n k) x then
+        Classical.choose (hex_near i hi)
+      else 0
+    have hstart_inj : Set.InjOn startOf (sensitiveCoords (chakrabortyFn n k) x) := by
+      intro i₁ hi₁ i₂ hi₂ heq
+      have h1_def : startOf i₁ = Classical.choose (hex_near i₁ hi₁) := by
+        dsimp only [startOf]
+        split_ifs with h
+        · rfl
+        · exact absurd (mem_coe.mp hi₁) h
+      have h2_def : startOf i₂ = Classical.choose (hex_near i₂ hi₂) := by
+        dsimp only [startOf]
+        split_ifs with h
+        · rfl
+        · exact absurd (mem_coe.mp hi₂) h
+      set s₁ := Classical.choose (hex_near i₁ hi₁)
+      set s₂ := Classical.choose (hex_near i₂ hi₂)
+      obtain ⟨hn1, hi1_ge, hi1_lt, hlt1, hc1, hne1⟩ := Classical.choose_spec (hex_near i₁ hi₁)
+      obtain ⟨_, hi2_ge, hi2_lt, hlt2, hc2, hne2⟩ := Classical.choose_spec (hex_near i₂ hi₂)
+      have hs_eq : s₁ = s₂ := h1_def.symm.trans (heq.trans h2_def)
+      obtain ⟨hs1_le, p, _, _, hp_uniq⟩ := hn1
+      let q₁ : Fin (k * k) := ⟨i₁.1 - s₁, hlt1⟩
+      let q₂ : Fin (k * k) := ⟨i₂.1 - s₁, by omega⟩
+      have hq1_p : q₁ = p := by
+        by_contra hqne
+        have heq_x := hp_uniq q₁ hc1 hqne
+        have hidx : (⟨s₁ + q₁.1, by omega⟩ : Fin n) = i₁ := by ext; dsimp [q₁]; omega
+        rw [hidx] at heq_x
+        exact hne1 heq_x
+      have hq2_p : q₂ = p := by
+        by_contra hqne
+        have hq2_eq : q₂ = ⟨i₂.1 - s₂, hlt2⟩ := by ext; simp [q₂, hs_eq]
+        have hc2' : isChakrabortyConstraint k q₂ = true := hq2_eq ▸ hc2
+        have heq_x := hp_uniq q₂ hc2' hqne
+        have hidx : (⟨s₁ + q₂.1, by omega⟩ : Fin n) = i₂ := by ext; dsimp [q₂]; omega
+        rw [hidx] at heq_x
+        apply hne2
+        rw [← hq2_eq]
+        exact heq_x
+      have hq_eq : q₁.1 = q₂.1 := congrArg Fin.val (hq1_p.trans hq2_p.symm)
+      ext
+      dsimp [q₁, q₂] at hq_eq
+      omega
+    let W : ℕ := k * k - k + 1
+    let M : ℕ := (n - k * k) / W + 1
+    let starts : Finset ℕ := (Ico 0 (n - k * k + 1)).filter (fun s => IsNearAccepting n k x s)
+    have hmap_sub : (sensitiveCoords (chakrabortyFn n k) x).image startOf ⊆ starts := by
+      intro s hs
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hs
+      have hs_def : startOf i = Classical.choose (hex_near i hi) := by
+        dsimp only [startOf]; split_ifs; rfl
+      rw [hs_def]
+      obtain ⟨hnear, _⟩ := Classical.choose_spec (hex_near i hi)
+      have hs_le := hnear.1
+      exact mem_filter.mpr ⟨mem_Ico.mpr ⟨Nat.zero_le _, by omega⟩, hnear⟩
+    have hcard_sens : sensitivityAt (chakrabortyFn n k) x ≤ #starts := by
+      calc sensitivityAt (chakrabortyFn n k) x
+          = #(sensitiveCoords (chakrabortyFn n k) x) := rfl
+        _ = #((sensitiveCoords (chakrabortyFn n k) x).image startOf) :=
+            (card_image_of_injOn hstart_inj).symm
+        _ ≤ #starts := card_le_card hmap_sub
+    have hstarts_cov : starts ⊆ (range M).biUnion
+        (fun m => (Ico (m * W) (m * W + W)).filter (fun s => IsNearAccepting n k x s)) := by
+      intro s hs
+      have hs_Ico := (mem_filter.mp hs).1
+      have hs_near := (mem_filter.mp hs).2
+      rw [mem_Ico] at hs_Ico
+      have hW_pos : 0 < W := by dsimp [W]; nlinarith [hk]
+      refine mem_biUnion.mpr ⟨s / W, mem_range.mpr ?_, mem_filter.mpr ⟨mem_Ico.mpr ?_, hs_near⟩⟩
+      · have hdiv_le : s / W ≤ (n - k * k) / W := Nat.div_le_div_right (by omega)
+        dsimp [M]; omega
+      · have hdm := Nat.div_add_mod s W
+        have hmod := Nat.mod_lt s hW_pos
+        rw [mul_comm] at hdm
+        omega
+    have hstarts_le : #starts ≤ 2 * M := by
+      calc #starts
+          ≤ #((range M).biUnion (fun m =>
+              (Ico (m * W) (m * W + W)).filter (fun s => IsNearAccepting n k x s))) :=
+            card_le_card hstarts_cov
+        _ ≤ ∑ m ∈ range M,
+              #((Ico (m * W) (m * W + W)).filter (fun s => IsNearAccepting n k x s)) :=
+            card_biUnion_le
+        _ ≤ ∑ _m ∈ range M, 2 :=
+            sum_le_sum fun m _ => card_nearAccepting_window_le hk x (m * W)
+        _ = 2 * M := by rw [sum_const, card_range, smul_eq_mul, mul_comm]
+    have hkk_le : k * k * (2 * M) ≤ 3 * n := by
+      have hqW : ((n - k * k) / W) * W ≤ n - k * k := Nat.div_mul_le_self _ _
+      have h78 : 7 * (k * k) ≤ 8 * W := by
+        dsimp [W]
+        zify [show k ≤ k * k by nlinarith [hk]]
+        nlinarith [hk]
+      have h7q : 7 * (k * k * ((n - k * k) / W)) ≤ 8 * (n - k * k) := by
+        calc 7 * (k * k * ((n - k * k) / W))
+            = (7 * (k * k)) * ((n - k * k) / W) := by ring
+          _ ≤ (8 * W) * ((n - k * k) / W) := Nat.mul_le_mul_right _ h78
+          _ = 8 * (((n - k * k) / W) * W) := by ring
+          _ ≤ 8 * (n - k * k) := Nat.mul_le_mul_left 8 hqW
+      have h7mul : 7 * (k * k * (2 * M)) ≤ 7 * (3 * n) := by
+        dsimp [M]
+        zify [hn] at h7q ⊢
+        nlinarith [hk]
+      omega
+    calc k * k * sensitivityAt (chakrabortyFn n k) x
+        ≤ k * k * #starts := Nat.mul_le_mul_left _ hcard_sens
+      _ ≤ k * k * (2 * M) := Nat.mul_le_mul_left _ hstarts_le
+      _ ≤ 3 * n := hkk_le
+  refine Finset.sup_induction (p := fun y => k * k * y ≤ 3 * n) ?_ ?_ fun x hx => hsup_le x hx
+  · simp
+  · intro a ha b hb
+    rcases le_total a b with h | h
+    · simpa [sup_of_le_right h] using hb
+    · simpa [sup_of_le_left h] using ha
+
+/-- **Repaired Proposition 22(1) (`s₀ = O(n / k²)`, real form)**: For all `k ≥ 8` and `n ≥ k²`,
+`s₀(f_{n, k}) ≤ 3 * (n / k²)`. -/
+theorem sensitivityFor_false_chakrabortyFn_real_le {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
+    (sensitivityFor (chakrabortyFn n k) false : ℝ) ≤ 3 * ((n : ℝ) / (k : ℝ) ^ 2) := by
+  have hk2_pos : (0 : ℝ) < (k : ℝ) ^ 2 := by positivity
+  rw [mul_div_assoc', le_div_iff₀ hk2_pos]
+  have hnat := sensitivityFor_false_chakrabortyFn_le hk hn
+  have hR : ((k * k * sensitivityFor (chakrabortyFn n k) false : ℕ) : ℝ) ≤ ((3 * n : ℕ) : ℝ) :=
+    by exact_mod_cast hnat
+  push_cast at hR
+  linarith
+
+/-- **Repaired Proposition 23(1) (`deg = O(n / k)` via Corollary 4)**: Combining
+`corollary4_degree_le_sensitivityFor_mul` (`deg ≤ s₀ * s₁`) with the repaired sensitivity bounds
+(`s₀ ≤ 3n / k²` and `s₁ ≤ 6k - 2`) yields `k * deg(f_{n, k}) ≤ 18 * n` for all `k ≥ 8`,
+`n ≥ k²`. -/
+theorem proposition23_part1_repaired {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
+    k * degree (chakrabortyFn n k) ≤ 18 * n := by
+  have hcor4 := corollary4_degree_le_sensitivityFor_mul (chakrabortyFn n k)
+  have hs0 := sensitivityFor_false_chakrabortyFn_le hk hn
+  have hs1 := sensitivityFor_true_chakrabortyFn_le hk hn
+  have hkk : k * (k * degree (chakrabortyFn n k)) ≤ k * (18 * n) := by
+    calc k * (k * degree (chakrabortyFn n k))
+        = (k * k) * degree (chakrabortyFn n k) := by ring
+      _ ≤ (k * k) * (sensitivityFor (chakrabortyFn n k) false *
+            sensitivityFor (chakrabortyFn n k) true) := Nat.mul_le_mul_left _ hcor4
+      _ = (k * k * sensitivityFor (chakrabortyFn n k) false) *
+            sensitivityFor (chakrabortyFn n k) true := by ring
+      _ ≤ (3 * n) * (6 * k - 2) := Nat.mul_le_mul hs0 hs1
+      _ ≤ (3 * n) * (6 * k) := Nat.mul_le_mul_left _ (by omega)
+      _ = k * (18 * n) := by ring
+  exact Nat.le_of_mul_le_mul_left hkk (by omega)
+
+/-- **Repaired Proposition 23(1) (`deg = O(n / k)`, real form)**: For all `k ≥ 8` and `n ≥ k²`,
+`deg(f_{n, k}) ≤ 18 * (n / k)`. -/
+theorem proposition23_part1_repaired_real {n k : ℕ} (hk : 8 ≤ k) (hn : k * k ≤ n) :
+    (degree (chakrabortyFn n k) : ℝ) ≤ 18 * ((n : ℝ) / (k : ℝ)) := by
+  have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
+  rw [mul_div_assoc', le_div_iff₀ hk_pos]
+  have hnat := proposition23_part1_repaired hk hn
+  have hR : ((k * degree (chakrabortyFn n k) : ℕ) : ℝ) ≤ ((18 * n : ℕ) : ℝ) :=
+    by exact_mod_cast hnat
+  push_cast at hR
+  linarith
 
 end Papers.lipics_mfcs_2020_62
 
