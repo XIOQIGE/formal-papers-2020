@@ -56,5 +56,16 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
 
+fidelity:
+  divergences: >-
+    Seven local formula discrepancies in arXiv:2011.10864v2 are documented
+    in README, Formalization Notes, each with a Lean counterexample and a
+    repaired theorem: the sign in Eq. (57), the reciprocal delta formula
+    after Eq. (64), swapped c1/c2 in the kappa*s asymptotic after Eq. (90),
+    the nonzero derivative of D in Eq. (100), the sign condition for
+    near-origin equilibria in Eq. (101), the missing numerator q in
+    Eq. (B8), and missing factors 1/2 and x in Eqs. (C1), (C3), (C6).
+    Downstream conclusions are reproved from the corrected formulas.
+
 review:
   status: "agent-reviewed"
